@@ -685,8 +685,6 @@ namespace Infrastructure.Persistence
                 // ─────────────────────────────
                 // Properties
                 // ─────────────────────────────
-                entity.Property(x => x.Name)
-                    .IsRequired();
                 entity.Property(x => x.Amount)
                     .IsRequired();
                 entity.Property(x => x.Price)

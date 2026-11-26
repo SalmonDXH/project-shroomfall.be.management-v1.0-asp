@@ -61,7 +61,7 @@ namespace Application.Feature.Payment.Handler
             var link = await paymentService.CreatePaymentLinkAsync(
                 transaction.OrderCode,
                 transaction.Price,
-                bundle.Name);
+                $"{bundle.ID}");
 
             transaction.AttachPaymentLink(link.PaymentLinkId);
             await uow.SaveChangesAsync();

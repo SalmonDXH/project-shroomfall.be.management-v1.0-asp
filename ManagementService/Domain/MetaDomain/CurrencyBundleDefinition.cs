@@ -11,7 +11,6 @@ namespace Domain.MetaDomain
 
         #region Properties
         public string ID { get; private set; } = string.Empty;
-        public string Name { get; private set; } = string.Empty;
         public int Amount { get; private set; }
         public decimal Price { get; private set; }
         public CurrencyBundleType Type { get; private set; }
@@ -22,7 +21,6 @@ namespace Domain.MetaDomain
         protected CurrencyBundleDefinition() { }
 
         public CurrencyBundleDefinition(
-            string name,
             int amount,
             decimal price,
             CurrencyBundleType type,
@@ -30,9 +28,8 @@ namespace Domain.MetaDomain
         {
             ID = Guid.NewGuid().ToString();
             CreatedAt = DateTime.UtcNow;
-            Validate(ID, name, amount, price, expiredAt, CreatedAt);
+            Validate(ID, amount, price, expiredAt, CreatedAt);
 
-            Name = name;
             Amount = amount;
             Price = price;
             Type = type;
@@ -41,15 +38,13 @@ namespace Domain.MetaDomain
 
         #region Methods
         public void UpdateFields(
-            string name,
             int amount,
             decimal price,
             CurrencyBundleType type,
             DateTime expiredAt)
         {
-            Validate(ID, name, amount, price, expiredAt, CreatedAt);
+            Validate(ID, amount, price, expiredAt, CreatedAt);
 
-            Name = name;
             Amount = amount;
             Price = price;
             Type = type;
@@ -60,17 +55,11 @@ namespace Domain.MetaDomain
 
         private static void Validate(
             string id,
-            string name,
             int amount,
             decimal price,
             DateTime expiredAt,
             DateTime createdAt)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new BadRequest(
-                    DomainCode.CurrencyBundleDefinitionCode.InvalidName,
-                    $"Currency bundle validation failed for '{id}'. Name cannot be null or empty.");
-
             if (amount <= 0)
                 throw new BadRequest(
                     DomainCode.CurrencyBundleDefinitionCode.AmountInvalid,

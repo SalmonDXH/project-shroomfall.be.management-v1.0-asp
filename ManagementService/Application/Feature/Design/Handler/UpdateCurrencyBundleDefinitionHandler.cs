@@ -37,7 +37,7 @@ namespace Application.Feature.Design.Handler
                     $"Currency bundle '{command.ID}' was not found.");
 
             // Apply domain
-            bundle.UpdateFields(dto.Name, dto.Amount, dto.Price, dto.Type, dto.ExpiredAt);
+            bundle.UpdateFields(dto.Amount, dto.Price, dto.Type, dto.ExpiredAt);
 
             // Apply persistence
             await uow.SaveChangesAsync();

@@ -30,7 +30,6 @@ namespace Application.Feature.Design.Handler
 
             // Apply domain
             var bundle = new CurrencyBundleDefinition(
-                dto.Name,
                 dto.Amount,
                 dto.Price,
                 dto.Type,
