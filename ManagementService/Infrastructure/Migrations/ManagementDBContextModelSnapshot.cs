@@ -435,6 +435,54 @@ namespace Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.IdentityDomain.UserTransaction", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ID"));
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrencyBundleDefinitionID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("OrderCode")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PaymentLinkID")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("OrderCode")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("UserTransactions", (string)null);
+                });
+
             modelBuilder.Entity("Domain.LocalizationDomain.Locale", b =>
                 {
                     b.Property<string>("Code")
@@ -502,6 +550,37 @@ namespace Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("LocalizationEntries", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.MetaDomain.CurrencyBundleDefinition", b =>
+                {
+                    b.Property<string>("ID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("CurrencyBundleDefinitions", (string)null);
                 });
 
             modelBuilder.Entity("Domain.MetaDomain.EffectDefinition", b =>
@@ -774,6 +853,17 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Presentation")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.IdentityDomain.UserTransaction", b =>
+                {
+                    b.HasOne("Domain.IdentityDomain.User", "User")
+                        .WithMany("Transactions")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Domain.LocalizationDomain.LocalizationEntry", b =>
@@ -1132,6 +1222,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.EntityDomain.Component.InventoryDefinition", b =>
                 {
                     b.Navigation("DefaultItems");
+                });
+
+            modelBuilder.Entity("Domain.IdentityDomain.User", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("Domain.LocalizationDomain.Locale", b =>

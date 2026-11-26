@@ -15,6 +15,7 @@ namespace Application.Mapper
         public IdentityDomainMapper()
         {
             CreateMap<User, UserDTO>();
+            CreateMap<UserTransaction, UserTransactionDTO>();
         }
 
         #region Methods

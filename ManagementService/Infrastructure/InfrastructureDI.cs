@@ -16,6 +16,11 @@ namespace Infrastructure
             this IServiceCollection services)
         {
             // ─────────────────────────────
+            // GRPC
+            // ─────────────────────────────
+            services.AddGrpcConfiguration();
+
+            // ─────────────────────────────
             // MESSAGING
             // ─────────────────────────────
             services.AddMessagingConfiguration();

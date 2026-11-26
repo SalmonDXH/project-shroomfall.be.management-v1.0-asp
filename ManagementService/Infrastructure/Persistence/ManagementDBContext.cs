@@ -27,10 +27,12 @@ namespace Infrastructure.Persistence
         public DbSet<EntityDefinition> EntityDefinitions { get; set; }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<UserTransaction> UserTransactions { get; set; }
 
         public DbSet<Locale> Locales { get; set; }
         public DbSet<LocalizationEntry> LocalizationEntries { get; set; }
 
+        public DbSet<CurrencyBundleDefinition> CurrencyBundleDefinitions { get; set; }
         public DbSet<EffectDefinition> EffectDefinitions { get; set; }
         public DbSet<ItemDefinition> ItemDefinitions { get; set; }
 
@@ -533,6 +535,59 @@ namespace Infrastructure.Persistence
                     .IsUnique()
                     .HasFilter("[GoogleID] IS NOT NULL");
             });
+
+            modelBuilder.Entity<UserTransaction>(entity =>
+            {
+                // ─────────────────────────────
+                // Table
+                // ─────────────────────────────
+                entity.ToTable("UserTransactions");
+
+                // ─────────────────────────────
+                // Primary Key
+                // ─────────────────────────────
+                entity.HasKey(x => x.ID);
+
+                // ─────────────────────────────
+                // Properties
+                // ─────────────────────────────
+                entity.Property(x => x.ID)
+                    .ValueGeneratedOnAdd();
+                entity.Property(x => x.OrderCode)
+                    .IsRequired();
+                entity.Property(x => x.PaymentLinkID)
+                    .IsRequired(false);
+                entity.Property(x => x.Status)
+                    .HasConversion<string>()
+                    .IsRequired();
+                entity.Property(x => x.UserID)
+                    .IsRequired();
+                entity.Property(x => x.CurrencyBundleDefinitionID)
+                    .IsRequired();
+                entity.Property(x => x.Amount)
+                    .IsRequired();
+                entity.Property(x => x.Price)
+                    .HasPrecision(18, 2)
+                    .IsRequired();
+                entity.Property(x => x.CreatedAt)
+                    .IsRequired();
+
+                // ─────────────────────────────
+                // Relationships
+                // ─────────────────────────────
+                entity.HasOne(x => x.User)
+                    .WithMany(x => x.Transactions)
+                    .HasForeignKey(x => x.UserID)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // ─────────────────────────────
+                // Indexes
+                // ─────────────────────────────
+                entity.HasIndex(x => x.UserID);
+                entity.HasIndex(x => x.OrderCode)
+                    .IsUnique();
+                entity.HasIndex(x => x.Status); // Retry job looks up Paid-but-not-Credited rows
+            });
             #endregion
 
             #region Localization Domain
@@ -615,6 +670,37 @@ namespace Infrastructure.Persistence
             #endregion
 
             #region Meta Domain
+            modelBuilder.Entity<CurrencyBundleDefinition>(entity =>
+            {
+                // ─────────────────────────────
+                // Table
+                // ─────────────────────────────
+                entity.ToTable("CurrencyBundleDefinitions");
+
+                // ─────────────────────────────
+                // Primary Key
+                // ─────────────────────────────
+                entity.HasKey(x => x.ID);
+
+                // ─────────────────────────────
+                // Properties
+                // ─────────────────────────────
+                entity.Property(x => x.Name)
+                    .IsRequired();
+                entity.Property(x => x.Amount)
+                    .IsRequired();
+                entity.Property(x => x.Price)
+                    .HasPrecision(18, 2)
+                    .IsRequired();
+                entity.Property(x => x.Type)
+                    .HasConversion<string>()
+                    .IsRequired();
+                entity.Property(x => x.CreatedAt)
+                    .IsRequired();
+                entity.Property(x => x.ExpiredAt)
+                    .IsRequired();
+            });
+
             modelBuilder.Entity<EffectDefinition>(entity =>
             {
                 // ─────────────────────────────

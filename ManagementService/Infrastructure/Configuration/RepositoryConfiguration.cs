@@ -35,11 +35,13 @@ namespace Infrastructure.Configuration
 
             // IDENTITY REPOSITORY
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IUserTransactionRepository, UserTransactionRepository>();
 
             // LOCALIZATION REPOSITORY
             services.AddScoped<ILocaleRepository, LocaleRepository>();
 
             // META REPOSITORY
+            services.AddScoped<ICurrencyBundleDefinitionRepository, CurrencyBundleDefinitionRepository>();
             services.AddScoped<IEffectDefinitionRepository, EffectDefinitionRepository>();
             services.AddScoped<IItemDefinitionRepository, ItemDefinitionRepository>();
 

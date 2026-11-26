@@ -10,6 +10,7 @@
     <PackageReference Include="AutoMapper" Version="16.1.1" />
     <PackageReference Include="Google.Apis.Auth" Version="1.77.0" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
+    <PackageReference Include="payOS" Version="2.1.1" />
   </ItemGroup>
 
   <ItemGroup>

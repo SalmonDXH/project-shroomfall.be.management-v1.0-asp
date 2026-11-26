@@ -14,6 +14,10 @@ namespace Application.Mapper
 
         public MetaDomainMapper()
         {
+            // Currency Bundle
+            CreateMap<CurrencyBundleDefinition, CurrencyBundleDefinitionDTO>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID));
+
             // Effect
             CreateMap<EffectPresentationDefinition, EffectPresentationDefinitionDTO>();
             CreateMap<EffectDefinition, EffectDefinitionDTO>()

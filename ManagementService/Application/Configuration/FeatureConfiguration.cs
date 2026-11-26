@@ -4,12 +4,15 @@ using Application.Feature.Design.Command;
 using Application.Feature.Design.Handler;
 using Application.Feature.Identity.Command;
 using Application.Feature.Identity.Handler;
+using Application.Feature.Payment.Command;
+using Application.Feature.Payment.Handler;
 using Contract.DTO.Abstraction;
 using Contract.DTO.Definition.EntityDomain.Component;
 using Contract.DTO.Definition.LocalizationDomain;
 using Contract.DTO.Definition.MetaDomain;
 using Contract.DTO.Definition.WorldDomain;
 using Contract.DTO.Feature.Identity.Response;
+using Contract.DTO.Feature.Payment.Response;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.Configuration
@@ -37,6 +40,10 @@ namespace Application.Configuration
             services.AddScoped<IHandler<UpdateProfileCommand>, UpdateProfileHandler>();
 
             // DESIGN FEATURE
+            services.AddScoped<IHandler<CreateCurrencyBundleDefinitionCommand>, CreateCurrencyBundleDefinitionHandler>();
+            services.AddScoped<IHandler<DeleteCurrencyBundleDefinitionCommand>, DeleteCurrencyBundleDefinitionHandler>();
+            services.AddScoped<IHandler<FetchCurrencyBundleDefinitionCommand, List<CurrencyBundleDefinitionDTO>>, FetchCurrencyBundleDefinitionHandler>();
+            services.AddScoped<IHandler<UpdateCurrencyBundleDefinitionCommand>, UpdateCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<FetchEffectDefinitionCommand, PagedResponseDTO<EffectDefinitionDTO>>, FetchEffectDefinitionHandler>();
             services.AddScoped<IHandler<FetchEntityDefinitionCommand, PagedResponseDTO<EntityDefinitionDTO>>, FetchEntityDefinitionHandler>();
             services.AddScoped<IHandler<FetchEntityDefinitionDetailCommand, EntityDefinitionDTO>, FetchEntityDefinitionDetailHandler>();
@@ -54,6 +61,12 @@ namespace Application.Configuration
             services.AddScoped<IHandler<UpsertEffectDefinitionCommand>, UpsertEffectDefinitionHandler>();
             services.AddScoped<IHandler<UpsertEntityDefinitionCommand>, UpsertEntityDefinitionHandler>();
             services.AddScoped<IHandler<UpsertItemDefinitionCommand>, UpsertItemDefinitionHandler>();
+
+            // PAYMENT PAYMENT
+            services.AddScoped<IHandler<BuyCurrencyBundleCommand, CurrencyBundlePaymentDTO>, BuyCurrencyBundleHandler>();
+            services.AddScoped<IHandler<FetchActiveCurrencyBundleCommand, List<CurrencyBundleDefinitionDTO>>, FetchActiveCurrencyBundleHandler>();
+            services.AddScoped<IHandler<HandlePaymentWebhookCommand>, HandlePaymentWebhookHandler>();
+
 
             return services;
         }

@@ -32,6 +32,62 @@ namespace API.Controllers
 
         #region Methods
         [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin) + "," + nameof(Role.GameMaster))]
+        [HttpGet("currency-bundles")]
+        public async Task<ActionResult<List<CurrencyBundleDefinitionDTO>>> GetAllCurrencyBundles()
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            var result = await dispatcher.Send<FetchCurrencyBundleDefinitionCommand, List<CurrencyBundleDefinitionDTO>>(
+                new FetchCurrencyBundleDefinitionCommand(userId)
+            );
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
+        [HttpPost("currency-bundle")]
+        public async Task<IActionResult> CreateCurrencyBundle(
+            [FromBody] UpsertCurrencyBundleDefinitionDTO dto)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            await dispatcher.Send<CreateCurrencyBundleDefinitionCommand>(
+                new CreateCurrencyBundleDefinitionCommand(userId, dto)
+            );
+
+            return Ok();
+        }
+
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
+        [HttpPut("currency-bundle/{id}")]
+        public async Task<IActionResult> UpdateCurrencyBundle(
+            [FromRoute] string id,
+            [FromBody] UpsertCurrencyBundleDefinitionDTO dto)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            await dispatcher.Send<UpdateCurrencyBundleDefinitionCommand>(
+                new UpdateCurrencyBundleDefinitionCommand(userId, id, dto)
+            );
+
+            return Ok();
+        }
+
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
+        [HttpDelete("currency-bundle/{id}")]
+        public async Task<IActionResult> DeleteCurrencyBundle(
+            [FromRoute] string id)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            await dispatcher.Send<DeleteCurrencyBundleDefinitionCommand>(
+                new DeleteCurrencyBundleDefinitionCommand(userId, id)
+            );
+
+            return Ok();
+        }
+
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin) + "," + nameof(Role.GameMaster))]
         [HttpGet("effects")]
         public async Task<ActionResult<PagedResponseDTO<EffectDefinitionDTO>>> GetAllEffects(
             [FromQuery] EffectDefinitionQueryDTO queries)

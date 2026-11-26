@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class initial : Migration
+    public partial class init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -77,6 +77,23 @@ namespace Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_CollisionDefinitions", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CurrencyBundleDefinitions",
+                columns: table => new
+                {
+                    ID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Amount = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ExpiredAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CurrencyBundleDefinitions", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
@@ -406,6 +423,32 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "UserTransactions",
+                columns: table => new
+                {
+                    ID = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    OrderCode = table.Column<long>(type: "bigint", nullable: false),
+                    PaymentLinkID = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    UserID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CurrencyBundleDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Amount = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserTransactions", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_UserTransactions_Users_UserID",
+                        column: x => x.UserID,
+                        principalTable: "Users",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AttributeGrowthValues",
                 columns: table => new
                 {
@@ -625,6 +668,22 @@ namespace Infrastructure.Migrations
                 column: "GoogleID",
                 unique: true,
                 filter: "[GoogleID] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserTransactions_OrderCode",
+                table: "UserTransactions",
+                column: "OrderCode",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserTransactions_Status",
+                table: "UserTransactions",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserTransactions_UserID",
+                table: "UserTransactions",
+                column: "UserID");
         }
 
         /// <inheritdoc />
@@ -644,6 +703,9 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "CollisionDefinitions");
+
+            migrationBuilder.DropTable(
+                name: "CurrencyBundleDefinitions");
 
             migrationBuilder.DropTable(
                 name: "DefinitionVersionLogs");
@@ -673,7 +735,7 @@ namespace Infrastructure.Migrations
                 name: "TriggeredEffectDefinitions");
 
             migrationBuilder.DropTable(
-                name: "Users");
+                name: "UserTransactions");
 
             migrationBuilder.DropTable(
                 name: "AttributeValues");
@@ -692,6 +754,9 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "ItemDefinitions");
+
+            migrationBuilder.DropTable(
+                name: "Users");
 
             migrationBuilder.DropTable(
                 name: "CharacteristicDefinitions");

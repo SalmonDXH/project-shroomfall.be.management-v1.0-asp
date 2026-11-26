@@ -22,6 +22,8 @@ namespace Domain.IdentityDomain
         public DateTime? RefreshTokenExpiry { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime LastLogin { get; private set; }
+
+        public List<UserTransaction> Transactions { get; private set; } = new();
         #endregion
 
         protected User() { }

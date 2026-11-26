@@ -2,6 +2,7 @@
 using Domain.DomainException;
 using Infrastructure.Utility;
 using Microsoft.Extensions.DependencyInjection;
+using PayOS;
 using ResponseCode;
 
 namespace Infrastructure.Configuration
@@ -23,41 +24,51 @@ namespace Infrastructure.Configuration
 
             services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>(sp =>
             {
-                var googleClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID");
-                if (string.IsNullOrWhiteSpace(googleClientId))
-                    throw new InternalException(
-                        InfrastructureCode.UtilityConfigurationCode.GoogleClientIdMissing,
-                        "Critical infrastructure configuration missing. Environment variable 'GOOGLE_CLIENT_ID' was not found.");
+                var googleClientId = RequireEnv("GOOGLE_CLIENT_ID", InfrastructureCode.UtilityConfigurationCode.GoogleClientIdMissing);
 
                 return new GoogleTokenValidator(googleClientId);
             });
 
+            // PAYMENT SERVICE (PAYOS)
+            services.AddSingleton<IPaymentService, PaymentService>(sp =>
+            {
+                var clientId = RequireEnv("PAYOS_CLIENT_ID", InfrastructureCode.UtilityConfigurationCode.PayOSClientIdMissing);
+                var apiKey = RequireEnv("PAYOS_API_KEY", InfrastructureCode.UtilityConfigurationCode.PayOSApiKeyMissing);
+                var checksumKey = RequireEnv("PAYOS_CHECKSUM_KEY", InfrastructureCode.UtilityConfigurationCode.PayOSChecksumKeyMissing);
+                var returnUrl = RequireEnv("PAYOS_RETURN_URL", InfrastructureCode.UtilityConfigurationCode.PayOSReturnUrlMissing);
+                var cancelUrl = RequireEnv("PAYOS_CANCEL_URL", InfrastructureCode.UtilityConfigurationCode.PayOSCancelUrlMissing);
+
+                return new PaymentService(
+                    new PayOSClient(clientId, apiKey, checksumKey),
+                    returnUrl,
+                    cancelUrl);
+            });
+
             // JWT TOKEN GENERATOR
             services.AddSingleton<ITokenGenerator, TokenGenerator>(sp =>
-            {
-                var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY");
-                if (string.IsNullOrWhiteSpace(jwtKey))
-                    throw new InternalException(
-                        InfrastructureCode.UtilityConfigurationCode.JwtKeyMissing,
-                        "Critical infrastructure configuration missing. Environment variable 'JWT_KEY' was not found.");
+                {
+                    var jwtKey = RequireEnv("JWT_KEY", InfrastructureCode.UtilityConfigurationCode.JwtKeyMissing);
+                    var issuer = RequireEnv("JWT_ISSUER", InfrastructureCode.UtilityConfigurationCode.JwtIssuerMissing);
+                    var audience = RequireEnv("JWT_AUDIENCE", InfrastructureCode.UtilityConfigurationCode.JwtAudienceMissing);
 
-                var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
-                if (string.IsNullOrWhiteSpace(issuer))
-                    throw new InternalException(
-                        InfrastructureCode.UtilityConfigurationCode.JwtIssuerMissing,
-                        "Critical infrastructure configuration missing. Environment variable 'JWT_ISSUER' was not found.");
-
-                var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
-                if (string.IsNullOrWhiteSpace(audience))
-                    throw new InternalException(
-                        InfrastructureCode.UtilityConfigurationCode.JwtAudienceMissing,
-                        "Critical infrastructure configuration missing. Environment variable 'JWT_AUDIENCE' was not found.");
-
-                return new TokenGenerator(jwtKey, issuer, audience);
-            });
+                    return new TokenGenerator(jwtKey, issuer, audience);
+                });
 
             return services;
         }
         #endregion
+
+        private static string RequireEnv(
+            string name,
+            string code)
+        {
+            var value = Environment.GetEnvironmentVariable(name);
+            if (string.IsNullOrWhiteSpace(value))
+                throw new InternalException(
+                    code,
+                    $"Critical infrastructure configuration missing. Environment variable '{name}' was not found.");
+
+            return value;
+        }
     }
 }
