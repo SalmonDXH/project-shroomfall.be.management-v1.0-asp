@@ -53,7 +53,6 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        // Called by payOS, not by players: the payload signature is the authentication.
         [AllowAnonymous]
         [HttpPost("webhook")]
         public async Task<IActionResult> HandlePaymentWebhook()
