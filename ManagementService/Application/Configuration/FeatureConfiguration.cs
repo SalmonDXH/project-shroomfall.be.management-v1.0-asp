@@ -6,6 +6,8 @@ using Application.Feature.Identity.Command;
 using Application.Feature.Identity.Handler;
 using Application.Feature.Payment.Command;
 using Application.Feature.Payment.Handler;
+using Application.Feature.Report.Command;
+using Application.Feature.Report.Handler;
 using Contract.DTO.Abstraction;
 using Contract.DTO.Definition.EntityDomain.Component;
 using Contract.DTO.Definition.LocalizationDomain;
@@ -67,6 +69,9 @@ namespace Application.Configuration
             services.AddScoped<IHandler<FetchActiveCurrencyBundleCommand, List<CurrencyBundleDefinitionDTO>>, FetchActiveCurrencyBundleHandler>();
             services.AddScoped<IHandler<HandlePaymentWebhookCommand>, HandlePaymentWebhookHandler>();
 
+            // REPORT FEATURE
+            services.AddScoped<IHandler<CreatePlayerReportCommand, long>, CreatePlayerReportHandler>();
+            services.AddScoped<IHandler<ResolvePlayerReportCommand>, ResolvePlayerReportHandler>();
 
             return services;
         }

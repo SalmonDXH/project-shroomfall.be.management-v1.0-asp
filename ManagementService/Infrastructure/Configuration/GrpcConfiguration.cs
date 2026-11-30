@@ -1,5 +1,6 @@
 ﻿using Application.Interface.GrpcClient;
 using Contract.Grpc.Currency;
+using Contract.Grpc.Player;
 using Domain.DomainException;
 using Infrastructure.GrpcClient;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,9 +29,12 @@ namespace Infrastructure.Configuration
 
             services.AddGrpcClient<CurrencyService.CurrencyServiceClient>(
                 options => { options.Address = new Uri(gameGrpcUrl); });
+            services.AddGrpcClient<PlayerService.PlayerServiceClient>(
+                options => { options.Address = new Uri(gameGrpcUrl); });
 
             // CLIENT
             services.AddScoped<ICurrencyGrpcClient, CurrencyGrpcClient>();
+            services.AddScoped<IPlayerGrpcClient, PlayerGrpcClient>();
 
             return services;
         }

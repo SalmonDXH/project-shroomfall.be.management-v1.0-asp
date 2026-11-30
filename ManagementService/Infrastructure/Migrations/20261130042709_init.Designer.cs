@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ManagementDBContext))]
-    [Migration("20261126114438_init")]
+    [Migration("20261130042709_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -393,6 +393,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
 
+                    b.Property<string>("DeactivationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime?>("Dob")
                         .HasColumnType("datetime2");
 
@@ -404,6 +408,11 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("GoogleID")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<DateTime>("LastLogin")
                         .HasColumnType("datetime2");
@@ -660,6 +669,61 @@ namespace Infrastructure.Migrations
                     b.HasIndex("MaterialItemDefinitionID");
 
                     b.ToTable("RequiredMaterials", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.ModerationDomain.PlayerReport", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<long?>("DiscordMessageID")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReporterUserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ResolvedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("TargetPlayerInstanceID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TargetUserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TargetUserID");
+
+                    b.HasIndex("ReporterUserID", "Status");
+
+                    b.ToTable("PlayerReports", (string)null);
                 });
 
             modelBuilder.Entity("Domain.WorldDomain.Cell", b =>
@@ -1129,6 +1193,21 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("MaterialItemDefinitionID")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.ModerationDomain.PlayerReport", b =>
+                {
+                    b.HasOne("Domain.IdentityDomain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Domain.IdentityDomain.User", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserID")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

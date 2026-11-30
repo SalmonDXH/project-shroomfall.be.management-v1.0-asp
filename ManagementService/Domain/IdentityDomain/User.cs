@@ -22,6 +22,8 @@ namespace Domain.IdentityDomain
         public DateTime? RefreshTokenExpiry { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime LastLogin { get; private set; }
+        public bool IsActive { get; private set; } = true;
+        public string? DeactivationReason { get; private set; }
 
         public List<UserTransaction> Transactions { get; private set; } = new();
         #endregion
@@ -80,7 +82,34 @@ namespace Domain.IdentityDomain
 
         public void UpdateLastLogin()
         {
+            if (!IsActive)
+                throw new Unauthorized(
+                    DomainCode.UserCode.AccountDeactivated,
+                    $"Sign-in rejected for User ID: '{ID}' ({Name}). The account is deactivated. Reason: {DeactivationReason ?? "none"}");
             LastLogin = DateTime.UtcNow;
+        }
+
+        public void Deactivate(
+            string? reason)
+        {
+            var trimmed = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+            if (trimmed?.Length > 500)
+                throw new BadRequest(
+                    DomainCode.UserCode.InvalidDeactivationReason,
+                    $"Deactivation failed for User ID: '{ID}' ({Name}). Reason must be at most 500 characters. Length: {trimmed.Length}");
+
+            IsActive = false;
+            DeactivationReason = trimmed;
+
+            // Drop the session so the user cannot refresh their way back in
+            RefreshToken = null;
+            RefreshTokenExpiry = null;
+        }
+
+        public void Activate()
+        {
+            IsActive = true;
+            DeactivationReason = null;
         }
 
         public void SetRefreshToken(

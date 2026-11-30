@@ -4,6 +4,7 @@ using Domain.EntityDomain.Component;
 using Domain.IdentityDomain;
 using Domain.LocalizationDomain;
 using Domain.MetaDomain;
+using Domain.ModerationDomain;
 using Domain.WorldDomain;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
@@ -28,6 +29,7 @@ namespace Infrastructure.Persistence
 
         public DbSet<User> Users { get; set; }
         public DbSet<UserTransaction> UserTransactions { get; set; }
+        public DbSet<PlayerReport> PlayerReports { get; set; }
 
         public DbSet<Locale> Locales { get; set; }
         public DbSet<LocalizationEntry> LocalizationEntries { get; set; }
@@ -524,6 +526,12 @@ namespace Infrastructure.Persistence
                     .HasDefaultValueSql("GETUTCDATE()");
                 entity.Property(e => e.LastLogin)
                     .IsRequired();
+                entity.Property(e => e.IsActive)
+                    .IsRequired()
+                    .HasDefaultValue(true);
+                entity.Property(e => e.DeactivationReason)
+                    .HasMaxLength(500)
+                    .IsRequired(false);
 
                 // ─────────────────────────────
                 // Indexes
@@ -1065,6 +1073,71 @@ namespace Infrastructure.Persistence
                 entity.HasIndex(x => x.CreatedAt);
                 entity.HasIndex(x => new { x.Key, x.Version })
                     .IsUnique();
+            });
+            #endregion
+
+            #region Moderation Domain
+            modelBuilder.Entity<PlayerReport>(entity =>
+            {
+                // ─────────────────────────────
+                // Table
+                // ─────────────────────────────
+                entity.ToTable("PlayerReports");
+
+                // ─────────────────────────────
+                // Primary Key
+                // ─────────────────────────────
+                entity.HasKey(x => x.ID);
+
+                // ─────────────────────────────
+                // Properties
+                // ─────────────────────────────
+                entity.Property(x => x.ID)
+                    .ValueGeneratedOnAdd();
+                entity.Property(x => x.ReporterUserID)
+                    .IsRequired();
+                entity.Property(x => x.TargetUserID)
+                    .IsRequired();
+                entity.Property(x => x.TargetPlayerInstanceID)
+                    .IsRequired();
+                entity.Property(x => x.Description)
+                    .HasMaxLength(PlayerReport.MaxDescriptionLength)
+                    .IsRequired();
+                entity.Property(x => x.Status)
+                    .HasConversion<string>()
+                    .IsRequired();
+                entity.Property(x => x.DiscordMessageID)
+                    .HasConversion<long?>() // SQL Server has no unsigned 64-bit type; Discord IDs fit in a signed long
+                    .IsRequired(false);
+                entity.Property(x => x.ResolvedBy)
+                    .HasMaxLength(100)
+                    .IsRequired(false);
+                entity.Property(x => x.ResolutionNote)
+                    .HasMaxLength(PlayerReport.MaxNoteLength)
+                    .IsRequired(false);
+                entity.Property(x => x.CreatedAt)
+                    .IsRequired();
+                entity.Property(x => x.ResolvedAt)
+                    .IsRequired(false);
+
+                // ─────────────────────────────
+                // Relationships
+                // ─────────────────────────────
+                // Two foreign keys to Users: NoAction avoids SQL Server's multiple-cascade-path error
+                entity.HasOne<User>()
+                    .WithMany()
+                    .HasForeignKey(x => x.ReporterUserID)
+                    .OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne<User>()
+                    .WithMany()
+                    .HasForeignKey(x => x.TargetUserID)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                // ─────────────────────────────
+                // Indexes
+                // ─────────────────────────────
+                entity.HasIndex(x => new { x.ReporterUserID, x.Status });
+                entity.HasIndex(x => x.TargetUserID);
             });
             #endregion
         }

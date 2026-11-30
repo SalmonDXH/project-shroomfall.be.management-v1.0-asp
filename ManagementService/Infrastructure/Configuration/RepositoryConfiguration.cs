@@ -51,6 +51,9 @@ namespace Infrastructure.Configuration
             // VERSION REPOSITORY
             services.AddScoped<IDefinitionVersionLogRepository, DefinitionVersionLogRepository>();
 
+            // MODERATION REPOSITORY
+            services.AddScoped<IPlayerReportRepository, PlayerReportRepository>();
+
             return services;
         }
         #endregion

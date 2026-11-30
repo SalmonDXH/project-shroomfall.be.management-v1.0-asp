@@ -268,7 +268,9 @@ namespace Infrastructure.Migrations
                     RefreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RefreshTokenExpiry = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETUTCDATE()"),
-                    LastLogin = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    LastLogin = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    DeactivationReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -419,6 +421,38 @@ namespace Infrastructure.Migrations
                         principalTable: "RoomDefinitions",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PlayerReports",
+                columns: table => new
+                {
+                    ID = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReporterUserID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    TargetUserID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    TargetPlayerInstanceID = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    DiscordMessageID = table.Column<long>(type: "bigint", nullable: true),
+                    ResolvedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ResolutionNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ResolvedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlayerReports", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_PlayerReports_Users_ReporterUserID",
+                        column: x => x.ReporterUserID,
+                        principalTable: "Users",
+                        principalColumn: "ID");
+                    table.ForeignKey(
+                        name: "FK_PlayerReports_Users_TargetUserID",
+                        column: x => x.TargetUserID,
+                        principalTable: "Users",
+                        principalColumn: "ID");
                 });
 
             migrationBuilder.CreateTable(
@@ -633,6 +667,16 @@ namespace Infrastructure.Migrations
                 column: "LocaleCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PlayerReports_ReporterUserID_Status",
+                table: "PlayerReports",
+                columns: new[] { "ReporterUserID", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlayerReports_TargetUserID",
+                table: "PlayerReports",
+                column: "TargetUserID");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ProjectileDefinitions_EntityDefinitionID",
                 table: "ProjectileDefinitions",
                 column: "EntityDefinitionID",
@@ -723,6 +767,9 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "LocalizationEntries");
+
+            migrationBuilder.DropTable(
+                name: "PlayerReports");
 
             migrationBuilder.DropTable(
                 name: "ProjectileDefinitions");
