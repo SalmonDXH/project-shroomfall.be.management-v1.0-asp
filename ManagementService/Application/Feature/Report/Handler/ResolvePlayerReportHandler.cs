@@ -1,5 +1,6 @@
 ﻿using Application.Feature.Abstraction;
 using Application.Feature.Report.Command;
+using Application.Interface.GrpcClient;
 using Application.Interface.Repository;
 using Application.Interface.Repository.Base;
 using Application.Interface.Utility;
@@ -14,6 +15,7 @@ namespace Application.Feature.Report.Handler
         #region Attributes
         private readonly IUnitOfWork uow;
         private readonly IEmailService emailService;
+        private readonly IPlayerGrpcClient playerGrpcClient;
         private readonly ILogger<ResolvePlayerReportHandler> logger;
         #endregion
 
@@ -23,10 +25,12 @@ namespace Application.Feature.Report.Handler
         public ResolvePlayerReportHandler(
             IUnitOfWork uow,
             IEmailService emailService,
+            IPlayerGrpcClient playerGrpcClient,
             ILogger<ResolvePlayerReportHandler> logger)
         {
             this.uow = uow;
             this.emailService = emailService;
+            this.playerGrpcClient = playerGrpcClient;
             this.logger = logger;
         }
 
@@ -53,6 +57,19 @@ namespace Application.Feature.Report.Handler
                 target.Deactivate(report.ResolutionNote);
 
             await uow.SaveChangesAsync();
+
+            // Kick after the save: a game service failure must not undo the ban
+            if (command.IsBan)
+            {
+                try
+                {
+                    await playerGrpcClient.KickPlayerAsync(target.ID, report.ResolutionNote ?? string.Empty);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Report {ReportId}: kicking user {UserId} from the game failed.", report.ID, target.ID);
+                }
+            }
 
             // Emails go out after the save: a mail failure must not undo the ban
             if (command.IsBan)

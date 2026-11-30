@@ -41,6 +41,25 @@ namespace Infrastructure.GrpcClient
                     $"Owner lookup for player instance '{playerInstanceId}' failed in the game service ({ex.StatusCode}): {ex.Status.Detail}");
             }
         }
+
+        public async Task KickPlayerAsync(
+            string userId,
+            string reason,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await client.KickPlayerAsync(
+                    new KickPlayerRequest { UserId = userId, Reason = reason ?? string.Empty },
+                    cancellationToken: cancellationToken);
+            }
+            catch (RpcException ex)
+            {
+                throw new InternalException(
+                    InfrastructureCode.PlayerGrpcClientCode.KickFailed,
+                    $"Kick for user '{userId}' failed in the game service ({ex.StatusCode}): {ex.Status.Detail}");
+            }
+        }
         #endregion
     }
 }
