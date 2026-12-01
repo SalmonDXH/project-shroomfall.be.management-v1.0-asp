@@ -16,6 +16,7 @@ namespace Infrastructure.Utility
     {
         #region Attributes
         private const string ResolveCommandName = "report-resolve";
+        private const string StatusCommandName = "player-status";
 
         private readonly DiscordSocketClient client = new(new DiscordSocketConfig { GatewayIntents = GatewayIntents.Guilds });
         private readonly IServiceScopeFactory scopeFactory;
@@ -136,40 +137,71 @@ namespace Infrastructure.Utility
                 .AddOption("note", ApplicationCommandOptionType.String, "Reason shown to both players in the emails", isRequired: false)
                 .Build();
 
-            try
+            var statusCommand = new SlashCommandBuilder()
+                .WithName(StatusCommandName)
+                .WithDescription("Activate or deactivate a player account without a report")
+                .WithDefaultMemberPermissions(GuildPermission.BanMembers)
+                .AddOption("user-id", ApplicationCommandOptionType.String, "Player user ID", isRequired: true)
+                .AddOption(new SlashCommandOptionBuilder()
+                    .WithName("action")
+                    .WithDescription("Activate or deactivate the account")
+                    .WithType(ApplicationCommandOptionType.String)
+                    .WithRequired(true)
+                    .AddChoice("activate", "activate")
+                    .AddChoice("deactivate", "deactivate"))
+                .AddOption("note", ApplicationCommandOptionType.String, "Reason shown to the player in the email", isRequired: false)
+                .Build();
+
+            foreach (var cmd in new[] { command, statusCommand })
             {
-                // Creating a command with an existing name overwrites it, so this is safe on every reconnect
-                await client.GetGuild(guildId).CreateApplicationCommandAsync(command);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Discord: registering /{Command} in guild {GuildId} failed.", ResolveCommandName, guildId);
+                try
+                {
+                    // Creating a command with an existing name overwrites it, so this is safe on every reconnect
+                    await client.GetGuild(guildId).CreateApplicationCommandAsync(cmd);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Discord: registering /{Command} in guild {GuildId} failed.", cmd.Name.Value, guildId);
+                }
             }
         }
 
         private async Task HandleSlashCommandAsync(
             SocketSlashCommand command)
         {
-            if (command.CommandName != ResolveCommandName)
+            if (command.CommandName != ResolveCommandName && command.CommandName != StatusCommandName)
                 return;
 
             try
             {
                 if (command.GuildId != guildId || command.User is not SocketGuildUser { GuildPermissions.BanMembers: true } moderator)
                 {
-                    await command.RespondAsync("You need the Ban Members permission to resolve reports.", ephemeral: true);
+                    await command.RespondAsync("You need the Ban Members permission to use this command.", ephemeral: true);
                     return;
                 }
 
                 await command.DeferAsync();
 
                 var options = command.Data.Options.ToDictionary(o => o.Name, o => o.Value);
-                var reportId = (long)options["report-id"];
-                var isBan = (string)options["action"] == "ban";
                 var note = options.GetValueOrDefault("note") as string;
 
                 using var scope = scopeFactory.CreateScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<IDispatcher>();
+
+                if (command.CommandName == StatusCommandName)
+                {
+                    var userId = (string)options["user-id"];
+                    var isActive = (string)options["action"] == "activate";
+                    await dispatcher.Send(new SetPlayerActiveCommand(userId, isActive, moderator.Username, note));
+
+                    await command.FollowupAsync(
+                        $"Player `{userId}` **{(isActive ? "activated" : "deactivated")}** by {moderator.Mention}. Email sent to the player.",
+                        allowedMentions: AllowedMentions.None);
+                    return;
+                }
+
+                var reportId = (long)options["report-id"];
+                var isBan = (string)options["action"] == "ban";
                 await dispatcher.Send(new ResolvePlayerReportCommand(reportId, isBan, moderator.Username, note));
 
                 await command.FollowupAsync(
@@ -178,8 +210,8 @@ namespace Infrastructure.Utility
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Discord: /{Command} failed.", ResolveCommandName);
-                var reply = $"Could not resolve the report: {ex.Message}";
+                logger.LogWarning(ex, "Discord: /{Command} failed.", command.CommandName);
+                var reply = $"Could not run /{command.CommandName}: {ex.Message}";
                 if (command.HasResponded)
                     await command.FollowupAsync(reply, ephemeral: true);
                 else

@@ -45,7 +45,7 @@ namespace Application.Configuration
             services.AddScoped<IHandler<CreateCurrencyBundleDefinitionCommand>, CreateCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<DeleteCurrencyBundleDefinitionCommand>, DeleteCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<FetchCurrencyBundleDefinitionCommand, List<CurrencyBundleDefinitionDTO>>, FetchCurrencyBundleDefinitionHandler>();
-            services.AddScoped<IHandler<UpdateCurrencyBundleDefinitionCommand>, UpdateCurrencyBundleDefinitionHandler>();
+            services.AddScoped<IHandler<FetchDefinitionVersionCommand, long>, FetchDefinitionVersionHandler>();
             services.AddScoped<IHandler<FetchEffectDefinitionCommand, PagedResponseDTO<EffectDefinitionDTO>>, FetchEffectDefinitionHandler>();
             services.AddScoped<IHandler<FetchEntityDefinitionCommand, PagedResponseDTO<EntityDefinitionDTO>>, FetchEntityDefinitionHandler>();
             services.AddScoped<IHandler<FetchEntityDefinitionDetailCommand, EntityDefinitionDTO>, FetchEntityDefinitionDetailHandler>();
@@ -58,6 +58,8 @@ namespace Application.Configuration
             services.AddScoped<IHandler<ImportItemDefinitionCommand>, ImportItemDefinitionHandler>();
             services.AddScoped<IHandler<ImportLocalizationEntryCommand>, ImportLocalizationEntryHandler>();
             services.AddScoped<IHandler<ImportRoomDefinitionCommand>, ImportRoomDefinitionHandler>();
+            services.AddScoped<IHandler<RequestDefinitionCacheCommand>, RequestDefinitionCacheHandler>();
+            services.AddScoped<IHandler<UpdateCurrencyBundleDefinitionCommand>, UpdateCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<UpdateDefinitionCommand>, UpdateDefinitionHandler>();
             services.AddScoped<IHandler<UpdateLocalizationEntryCommand>, UpdateLocalizationEntryHandler>();
             services.AddScoped<IHandler<UpsertEffectDefinitionCommand>, UpsertEffectDefinitionHandler>();
@@ -72,6 +74,7 @@ namespace Application.Configuration
             // REPORT FEATURE
             services.AddScoped<IHandler<CreatePlayerReportCommand, long>, CreatePlayerReportHandler>();
             services.AddScoped<IHandler<ResolvePlayerReportCommand>, ResolvePlayerReportHandler>();
+            services.AddScoped<IHandler<SetPlayerActiveCommand>, SetPlayerActiveHandler>();
 
             return services;
         }

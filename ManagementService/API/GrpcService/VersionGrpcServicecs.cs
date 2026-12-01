@@ -1,6 +1,5 @@
-﻿using Application.Interface.Repository;
-using Application.Interface.Repository.Base;
-using Contract;
+﻿using Application.Feature.Abstraction;
+using Application.Feature.Design.Command;
 using Contract.Grpc.Version;
 using Grpc.Core;
 
@@ -9,16 +8,16 @@ namespace API.GrpcService
     public class VersionGrpcService : VersionService.VersionServiceBase
     {
         #region Attributes
-        private readonly IUnitOfWork uow;
+        private readonly IDispatcher dispatcher;
         #endregion
 
         #region Properties
         #endregion
 
         public VersionGrpcService(
-            IUnitOfWork uow)
+            IDispatcher dispatcher)
         {
-            this.uow = uow;
+            this.dispatcher = dispatcher;
         }
 
         #region Methods
@@ -26,12 +25,13 @@ namespace API.GrpcService
             VersionCacheRequest request,
             ServerCallContext context)
         {
-            var definitionVersionLogRepo = uow.GetRepository<IDefinitionVersionLogRepository>();
-            var latest = await definitionVersionLogRepo.GetLatest(Constraint.GLOBAL_DEFINITION_VERSION);
+            var version = await dispatcher.Send<FetchDefinitionVersionCommand, long>(
+                new FetchDefinitionVersionCommand()
+            );
 
             return new VersionCacheResponse
             {
-                Version = latest?.Version ?? 0
+                Version = version
             };
         }
         #endregion

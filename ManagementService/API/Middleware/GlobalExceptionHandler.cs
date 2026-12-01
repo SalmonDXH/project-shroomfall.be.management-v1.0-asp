@@ -19,8 +19,7 @@ namespace API.Middleware
 
         public GlobalExceptionHandler(
             RequestDelegate requestDelegate,
-            ILogger<GlobalExceptionHandler> logger
-            )
+            ILogger<GlobalExceptionHandler> logger)
         {
             this.requestDelegate = requestDelegate;
             this.logger = logger;
