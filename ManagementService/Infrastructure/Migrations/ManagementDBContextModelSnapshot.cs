@@ -759,6 +759,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("FromRoomDefinitionID")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("MaxCount")
                         .HasColumnType("int");
 

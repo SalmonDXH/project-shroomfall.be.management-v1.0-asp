@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ManagementDBContext))]
-    [Migration("20261130044049_inital")]
+    [Migration("20261203185326_inital")]
     partial class inital
     {
         /// <inheritdoc />
@@ -761,6 +761,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("EntityDefinitionID")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FromRoomDefinitionID")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("MaxCount")
                         .HasColumnType("int");

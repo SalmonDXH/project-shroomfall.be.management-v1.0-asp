@@ -404,7 +404,8 @@ namespace Infrastructure.Migrations
                     MinCount = table.Column<int>(type: "int", nullable: false),
                     MaxCount = table.Column<int>(type: "int", nullable: false),
                     RoomDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    EntityDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    EntityDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    FromRoomDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
