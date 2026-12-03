@@ -116,7 +116,8 @@ namespace Application.Feature.Design.Handler
                 minCount: r.MinCount,
                 maxCount: r.MaxCount,
                 roomDefinitionId: dto.Id,
-                entityDefinitionId: r.EntityDefinitionID
+                entityDefinitionId: r.EntityDefinitionID,
+                fromRoomDefinitionId: string.IsNullOrWhiteSpace(r.FromRoomDefinitionID) ? null : r.FromRoomDefinitionID.Trim()
             )).ToList();
 
             // Wipe old children and save current configuration state atomically

@@ -1019,6 +1019,7 @@ namespace Infrastructure.Persistence
                     .IsRequired();
                 entity.Property(x => x.EntityDefinitionID)
                     .IsRequired();
+                entity.Property(x => x.FromRoomDefinitionID);
 
                 // ─────────────────────────────
                 // Relationships

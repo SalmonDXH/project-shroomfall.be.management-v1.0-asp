@@ -80,6 +80,7 @@ namespace Domain.WorldDomain
         public int MaxCount { get; private set; }
         public string RoomDefinitionID { get; private set; } = string.Empty;
         public string EntityDefinitionID { get; private set; } = string.Empty;
+        public string? FromRoomDefinitionID { get; private set; }
 
         public RoomDefinition RoomDefinition { get; private set; }
         public EntityDefinition EntityDefinition { get; private set; }
@@ -97,7 +98,8 @@ namespace Domain.WorldDomain
             int minCount,
             int maxCount,
             string roomDefinitionId,
-            string entityDefinitionId)
+            string entityDefinitionId,
+            string? fromRoomDefinitionId = null)
         {
             ID = id;
             Type = type;
@@ -109,6 +111,7 @@ namespace Domain.WorldDomain
             MaxCount = maxCount;
             RoomDefinitionID = roomDefinitionId;
             EntityDefinitionID = entityDefinitionId;
+            FromRoomDefinitionID = fromRoomDefinitionId;
         }
 
         #region Methods
