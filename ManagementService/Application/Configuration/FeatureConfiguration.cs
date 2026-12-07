@@ -66,7 +66,7 @@ namespace Application.Configuration
             services.AddScoped<IHandler<UpsertEntityDefinitionCommand>, UpsertEntityDefinitionHandler>();
             services.AddScoped<IHandler<UpsertItemDefinitionCommand>, UpsertItemDefinitionHandler>();
 
-            // PAYMENT PAYMENT
+            // PAYMENT FEATURE
             services.AddScoped<IHandler<BuyCurrencyBundleCommand, CurrencyBundlePaymentDTO>, BuyCurrencyBundleHandler>();
             services.AddScoped<IHandler<FetchActiveCurrencyBundleCommand, List<CurrencyBundleDefinitionDTO>>, FetchActiveCurrencyBundleHandler>();
             services.AddScoped<IHandler<HandlePaymentWebhookCommand>, HandlePaymentWebhookHandler>();

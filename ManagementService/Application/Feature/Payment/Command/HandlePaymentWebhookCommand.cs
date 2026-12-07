@@ -6,7 +6,6 @@
         #endregion
 
         #region Properties
-        // Unmodified request body: the signature is checked against it exactly as payOS sent it.
         public string RawBody { get; }
         #endregion
 

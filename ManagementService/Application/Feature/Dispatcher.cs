@@ -13,8 +13,7 @@ namespace Application.Feature
         #endregion
 
         public Dispatcher(
-            IServiceProvider serviceProvider
-        )
+            IServiceProvider serviceProvider)
         {
             this.serviceProvider = serviceProvider;
         }

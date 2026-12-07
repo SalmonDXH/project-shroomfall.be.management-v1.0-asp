@@ -4,6 +4,7 @@ using Application.Interface.GrpcClient;
 using Application.Interface.Repository;
 using Application.Interface.Repository.Base;
 using Application.Interface.Utility;
+using Contract;
 using Domain.DomainException;
 using Domain.ModerationDomain;
 using ResponseCode;
@@ -13,9 +14,6 @@ namespace Application.Feature.Report.Handler
     public class CreatePlayerReportHandler : IHandler<CreatePlayerReportCommand, long>
     {
         #region Attributes
-        public const int MaxImageBytes = 8 * 1024 * 1024; // under Discord's 10 MB upload limit
-        private const int MaxPendingReportsPerReporter = 3; // keeps one player from flooding the moderator channel
-
         private readonly IUnitOfWork uow;
         private readonly IPlayerGrpcClient playerGrpcClient;
         private readonly IReportNotifier reportNotifier;
@@ -44,10 +42,10 @@ namespace Application.Feature.Report.Handler
                     ApplicationCode.ReportHandlerCode.ImageMissing,
                     $"Report from user '{command.ReporterUserID}' rejected. A captured image is required.");
 
-            if (command.Image.Length > MaxImageBytes)
+            if (command.Image.Length > Constraint.MAX_IMAGE_BYTES)
                 throw new BadRequest(
                     ApplicationCode.ReportHandlerCode.ImageTooLarge,
-                    $"Report from user '{command.ReporterUserID}' rejected. Image must be at most {MaxImageBytes} bytes. Size: {command.Image.Length}");
+                    $"Report from user '{command.ReporterUserID}' rejected. Image must be at most {Constraint.MAX_IMAGE_BYTES} bytes. Size: {command.Image.Length}");
 
             var extension = DetectImageExtension(command.Image)
                 ?? throw new BadRequest(
@@ -77,10 +75,10 @@ namespace Application.Feature.Report.Handler
                     $"Report from user '{command.ReporterUserID}' rejected. Target user '{targetUserId}' was not found.");
 
             var reportRepo = uow.GetRepository<IPlayerReportRepository>();
-            if (await reportRepo.CountPendingByReporterAsync(reporter.ID) >= MaxPendingReportsPerReporter)
+            if (await reportRepo.CountPendingByReporterAsync(reporter.ID) >= Constraint.MAX_PENDING_REPORTS_PER_REPORTER)
                 throw new BadRequest(
                     ApplicationCode.ReportHandlerCode.TooManyPendingReports,
-                    $"Report from user '{reporter.ID}' rejected. Wait until your {MaxPendingReportsPerReporter} open reports are reviewed.");
+                    $"Report from user '{reporter.ID}' rejected. Wait until your {Constraint.MAX_PENDING_REPORTS_PER_REPORTER} open reports are reviewed.");
 
             // Persist first, so the Discord post can show the report ID moderators resolve with
             var report = new PlayerReport(

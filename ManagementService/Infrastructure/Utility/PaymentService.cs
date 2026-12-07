@@ -10,8 +10,7 @@ namespace Infrastructure.Utility
     public class PaymentService : IPaymentService
     {
         #region Attributes
-        // payOS rejects descriptions longer than 25 characters.
-        private const int MaxDescriptionLength = 25;
+        private const int MaxDescriptionLength = 25; // payOS rejects descriptions longer than 25 characters.
         private const string SuccessCode = "00";
 
         private readonly PayOSClient client;

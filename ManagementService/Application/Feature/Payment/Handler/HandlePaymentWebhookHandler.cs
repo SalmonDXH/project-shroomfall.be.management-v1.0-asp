@@ -38,8 +38,7 @@ namespace Application.Feature.Payment.Handler
             if (!webhook.IsSuccess)
                 return;
 
-            // Unknown order: payOS sends a test webhook with a fake order code when the URL is registered,
-            // and it must get a 2xx back.
+            // Unknown order: payOS sends a test webhook with a fake order code when the URL is registered, and it must get a 2xx back.
             var transactionRepo = uow.GetRepository<IUserTransactionRepository>();
             var transaction = await transactionRepo.GetByOrderCodeAsync(webhook.OrderCode);
             if (transaction == null)
