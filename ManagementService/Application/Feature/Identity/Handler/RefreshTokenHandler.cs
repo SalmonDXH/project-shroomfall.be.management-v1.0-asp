@@ -37,11 +37,13 @@ namespace Application.Feature.Identity.Handler
             var userRepo = uow.GetRepository<IUserRepository>();
 
             // Validate authentication
-            var user = await userRepo.GetByIdAsync(command.UserID);
+            var user = string.IsNullOrWhiteSpace(dto.RefreshToken)
+                ? null
+                : await userRepo.GetByRefreshTokenAsync(dto.RefreshToken);
             if (user == null)
-                throw new NotFound(
+                throw new Unauthorized(
                     ApplicationCode.IdentityHandlerCode.RefreshTokenUserNotFound,
-                    $"User with user ID: {command.UserID} was not found");
+                    "No user holds the provided refresh token");
 
             // Validate refresh token 
             user.ValidateRefreshToken(dto.RefreshToken, DateTime.UtcNow);

@@ -30,6 +30,13 @@ namespace Infrastructure.Repository.Relational
             return await dbSet
                 .FirstOrDefaultAsync(x => x.GoogleID == googleId);
         }
+
+        public async Task<User?> GetByRefreshTokenAsync(
+            string refreshToken)
+        {
+            return await dbSet
+                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
+        }
         #endregion
     }
 }

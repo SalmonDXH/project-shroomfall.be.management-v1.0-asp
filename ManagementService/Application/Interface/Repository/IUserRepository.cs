@@ -9,5 +9,7 @@ namespace Application.Interface.Repository
             string email);
         Task<User?> GetByGoogleIdAsync(
             string googleId);
+        Task<User?> GetByRefreshTokenAsync(
+            string refreshToken);
     }
 }

@@ -62,15 +62,14 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        [Authorize]
+        // Anonymous: the access token may already be expired; the refresh token identifies the user
+        [AllowAnonymous]
         [HttpPost("refresh")]
         public async Task<IActionResult> RefreshToken(
             [FromBody] RefreshTokenDTO dto)
         {
-            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
-
             var result = await dispatcher.Send<RefreshTokenCommand, TokenDTO>(
-                new RefreshTokenCommand(userId, dto)
+                new RefreshTokenCommand(dto)
             );
 
             return Ok(result);

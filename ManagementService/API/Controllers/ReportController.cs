@@ -27,7 +27,7 @@ namespace API.Controllers
         #region Methods
         [Authorize]
         [HttpPost]
-        [RequestSizeLimit(CreatePlayerReportHandler.MaxImageBytes + 64 * 1024)]
+        [RequestSizeLimit(Contract.Constraint.MAX_IMAGE_BYTES + 64 * 1024)]
         public async Task<ActionResult<long>> CreatePlayerReport(
             [FromForm] string description,
             [FromForm] string targetPlayerInstanceId,
