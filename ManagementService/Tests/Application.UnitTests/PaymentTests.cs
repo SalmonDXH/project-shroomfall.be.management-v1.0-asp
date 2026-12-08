@@ -157,7 +157,7 @@ namespace Application.UnitTests
         }
     }
 
-    public class UC14_1_CreateCurrencyBundle
+    public class UC13_CreateCurrencyBundle
     {
         private readonly Fixture f = new();
         private CreateCurrencyBundleDefinitionHandler Sut => new(f.Uow.Object);
@@ -199,13 +199,13 @@ namespace Application.UnitTests
         }
     }
 
-    public class UC14_1_UpdateCurrencyBundle
+    public class UC13_UpdateCurrencyBundle
     {
         private readonly Fixture f = new();
         private readonly CurrencyBundleDefinition bundle = new(100, 20000m, CurrencyBundleType.Small, DateTime.UtcNow.AddDays(30));
         private UpdateCurrencyBundleDefinitionHandler Sut => new(f.Uow.Object);
 
-        public UC14_1_UpdateCurrencyBundle() => f.Bundles.Setup(r => r.GetByIdAsync(bundle.ID)).ReturnsAsync(bundle);
+        public UC13_UpdateCurrencyBundle() => f.Bundles.Setup(r => r.GetByIdAsync(bundle.ID)).ReturnsAsync(bundle);
 
         [Fact]
         public async Task UTCID01_N_ValidFields_UpdatesBundle()
