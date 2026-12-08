@@ -174,9 +174,9 @@ namespace Infrastructure.Utility
 
             try
             {
-                if (command.GuildId != guildId || command.User is not SocketGuildUser { GuildPermissions.BanMembers: true } moderator)
+                if (command.GuildId != guildId || command.User is not SocketGuildUser moderator)
                 {
-                    await command.RespondAsync("You need the Ban Members permission to use this command.", ephemeral: true);
+                    await command.RespondAsync("Invalid guild or user.", ephemeral: true);
                     return;
                 }
 
