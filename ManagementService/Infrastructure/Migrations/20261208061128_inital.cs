@@ -96,6 +96,21 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "DefinitionChanges",
+                columns: table => new
+                {
+                    ID = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Category = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    RootID = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    ChangedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DefinitionChanges", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DefinitionVersionLogs",
                 columns: table => new
                 {
@@ -750,6 +765,9 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "CurrencyBundleDefinitions");
+
+            migrationBuilder.DropTable(
+                name: "DefinitionChanges");
 
             migrationBuilder.DropTable(
                 name: "DefinitionVersionLogs");
