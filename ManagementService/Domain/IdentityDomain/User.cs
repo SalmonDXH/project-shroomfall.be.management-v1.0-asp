@@ -85,7 +85,8 @@ namespace Domain.IdentityDomain
             if (!IsActive)
                 throw new Unauthorized(
                     DomainCode.UserCode.AccountDeactivated,
-                    $"Sign-in rejected for User ID: '{ID}' ({Name}). The account is deactivated. Reason: {DeactivationReason ?? "none"}");
+                    // Shown to the player as is (the client displays this code's message), so it names the id to give a moderator
+                    $"Contact to moderator to activate your id: {ID}");
             LastLogin = DateTime.UtcNow;
         }
 
