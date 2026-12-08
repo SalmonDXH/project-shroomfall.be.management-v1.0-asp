@@ -8,6 +8,10 @@ namespace Application.Interface.Repository.Base
         Task<T?> GetByIdAsync<TKey>(
             TKey id);
         Task<IEnumerable<T>> GetAllAsync();
+
+        // Untracked, with the child rows a definition carries; for types keyed by a single string ID
+        Task<IEnumerable<T>> GetByIdsAsync(
+            IEnumerable<string> ids);
         Task AddAsync(
             T entity);
         Task UpdateAsync(
@@ -20,6 +24,7 @@ namespace Application.Interface.Repository.Base
         where T : ComponentDefinition
     {
         Task<T?> GetByEntityIdAsync(string entityDefinitionId);
+        Task<IEnumerable<T>> GetByEntityIdsAsync(IEnumerable<string> entityDefinitionIds);
         Task UpsertAsync(T entity);
     }
 }

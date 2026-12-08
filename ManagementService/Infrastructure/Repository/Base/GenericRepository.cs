@@ -34,6 +34,24 @@ namespace Infrastructure.Repository.Base
             return await dbSet.AsNoTracking().ToListAsync();
         }
 
+        // Child collections to load with the definition; override where the type has some
+        protected virtual IQueryable<T> WithDetails(
+            IQueryable<T> query)
+        {
+            return query;
+        }
+
+        public async Task<IEnumerable<T>> GetByIdsAsync(
+            IEnumerable<string> ids)
+        {
+            var keyName = context.Model.FindEntityType(typeof(T))!.FindPrimaryKey()!.Properties[0].Name;
+            var idList = ids.ToList();
+
+            return await WithDetails(dbSet.AsNoTracking())
+                .Where(x => idList.Contains(EF.Property<string>(x, keyName)))
+                .ToListAsync();
+        }
+
         public async Task AddAsync(
             T entity)
         {
@@ -73,6 +91,16 @@ namespace Infrastructure.Repository.Base
             string entityDefinitionId)
         {
             return await dbSet.FirstOrDefaultAsync(x => x.EntityDefinitionID == entityDefinitionId);
+        }
+
+        public async Task<IEnumerable<T>> GetByEntityIdsAsync(
+            IEnumerable<string> entityDefinitionIds)
+        {
+            var idList = entityDefinitionIds.ToList();
+
+            return await WithDetails(dbSet.AsNoTracking())
+                .Where(x => idList.Contains(x.EntityDefinitionID))
+                .ToListAsync();
         }
 
         public virtual async Task UpsertAsync(T entity)

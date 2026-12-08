@@ -18,6 +18,12 @@ namespace Infrastructure.Repository
         public ItemDefinitionRepository(ManagementDBContext context) : base(context) { }
 
         #region Methods
+        protected override IQueryable<ItemDefinition> WithDetails(
+            IQueryable<ItemDefinition> query)
+        {
+            return query.Include(x => x.RequiredMaterials);
+        }
+
         public override async Task<IEnumerable<ItemDefinition>> GetAllAsync()
         {
             return await dbSet

@@ -288,7 +288,10 @@ namespace Application.UnitTests
 
         protected static ItemDefinitionDTO Consumable(string id = "red-stew") => new()
         {
-            Id = id, Type = ItemType.Consumable, Category = ItemCategory.Consumable, MaxStack = 10,
+            Id = id,
+            Type = ItemType.Consumable,
+            Category = ItemCategory.Consumable,
+            MaxStack = 10,
             ConsumableConfig = new ConsumableConfigDTO { EffectDefinitionIDs = new List<string> { "heal-small" } },
             CostConfig = new CostConfigDTO { Method = ItemConsumptionMethod.ConsumeStack }
         };
@@ -573,14 +576,17 @@ namespace Application.UnitTests
         private readonly Fixture f = new();
         private readonly Mock<IDefinitionVersionLogRepository> versions = new();
         private readonly Mock<IDefinitionCachePublisher> publisher = new();
+        private readonly Mock<IDefinitionChangeRepository> changes = new();
         private readonly Mock<IMapper> mapper = new();
-        private UpdateDefinitionHandler Sut => new(new CacheBuilder(mapper.Object, f.Uow.Object), f.Uow.Object, publisher.Object);
+        private UpdateDefinitionHandler Sut => new(new CacheBuilder(mapper.Object, f.Uow.Object), f.Uow.Object, publisher.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<UpdateDefinitionHandler>.Instance);
 
         public UC15_PublishContent()
         {
             // CacheBuilder reads every definition repository: hand out empty mocks for the ones not set up
             f.Uow.DefaultValue = DefaultValue.Mock;
             f.Uow.Setup(u => u.GetRepository<IDefinitionVersionLogRepository>()).Returns(versions.Object);
+            f.Uow.Setup(u => u.GetRepository<IDefinitionChangeRepository>()).Returns(changes.Object);
+            changes.Setup(c => c.GetPendingAsync()).ReturnsAsync(new List<DefinitionChange>());
         }
 
         [Fact]
@@ -588,7 +594,7 @@ namespace Application.UnitTests
         {
             await Sut.Handle(new UpdateDefinitionCommand("d1", new UpdateDefinitionDTO { Description = "Initial content" }));
             versions.Verify(v => v.AddAsync(It.Is<DefinitionVersionLog>(l => l.Version == 1 && l.Description == "Initial content")), Times.Once);
-            publisher.Verify(p => p.PublishAsync(It.Is<DefinitionCacheDTO>(c => c.Version == 1), It.IsAny<CancellationToken>()), Times.Once);
+            publisher.Verify(p => p.PublishDeltaAsync(It.Is<DefinitionDeltaDTO>(d => d.BaseVersion == 0 && d.Version == 1), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -596,7 +602,7 @@ namespace Application.UnitTests
         {
             versions.Setup(v => v.GetLatest(It.IsAny<string>())).ReturnsAsync(new DefinitionVersionLog("x", "global", 7, null));
             await Sut.Handle(new UpdateDefinitionCommand("d1", new UpdateDefinitionDTO { Description = "Balance patch" }));
-            publisher.Verify(p => p.PublishAsync(It.Is<DefinitionCacheDTO>(c => c.Version == 8), It.IsAny<CancellationToken>()), Times.Once);
+            publisher.Verify(p => p.PublishDeltaAsync(It.Is<DefinitionDeltaDTO>(d => d.BaseVersion == 7 && d.Version == 8), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -611,10 +617,39 @@ namespace Application.UnitTests
         public async Task UTCID04_N_AnyPublish_SavesBeforePublishing()
         {
             var order = new List<string>();
-            f.Uow.Setup(u => u.SaveChangesAsync()).Callback(() => order.Add("save")).ReturnsAsync(1);
-            publisher.Setup(p => p.PublishAsync(It.IsAny<DefinitionCacheDTO>(), It.IsAny<CancellationToken>())).Callback(() => order.Add("publish")).Returns(Task.CompletedTask);
+            f.Uow.Setup(u => u.CommitAsync()).Callback(() => order.Add("save")).ReturnsAsync(1);
+            publisher.Setup(p => p.PublishDeltaAsync(It.IsAny<DefinitionDeltaDTO>(), It.IsAny<CancellationToken>())).Callback(() => order.Add("publish")).Returns(Task.CompletedTask);
             await Sut.Handle(new UpdateDefinitionCommand("d1", new UpdateDefinitionDTO()));
             Assert.Equal(new[] { "save", "publish" }, order);
+        }
+
+        [Fact]
+        public async Task UTCID05_N_ChangedRoomAndAllItems_SendsOnlyThose()
+        {
+            changes.Setup(c => c.GetPendingAsync()).ReturnsAsync(new List<DefinitionChange>
+            {
+                new(DefinitionChange.Room, "forest"),
+                new(DefinitionChange.Room, "forest"),
+                new(DefinitionChange.Item, DefinitionChange.All),
+            });
+
+            await Sut.Handle(new UpdateDefinitionCommand("d1", new UpdateDefinitionDTO()));
+
+            publisher.Verify(p => p.PublishDeltaAsync(It.Is<DefinitionDeltaDTO>(d =>
+                d.RoomIDs.SequenceEqual(new[] { "forest" }) && !d.FullRooms &&
+                d.FullItems && d.ItemIDs.Count == 0 &&
+                d.EntityIDs.Count == 0 && !d.FullEntities && !d.FullLocales), It.IsAny<CancellationToken>()), Times.Once);
+            changes.Verify(c => c.DeleteUpToAsync(It.IsAny<long>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task UTCID06_N_NoChanges_PublishesEmptyDeltaAndDeletesNothing()
+        {
+            await Sut.Handle(new UpdateDefinitionCommand("d1", new UpdateDefinitionDTO()));
+
+            publisher.Verify(p => p.PublishDeltaAsync(It.Is<DefinitionDeltaDTO>(d =>
+                d.RoomIDs.Count == 0 && d.ItemIDs.Count == 0 && !d.FullLocales), It.IsAny<CancellationToken>()), Times.Once);
+            changes.Verify(c => c.DeleteUpToAsync(It.IsAny<long>()), Times.Never);
         }
     }
 }

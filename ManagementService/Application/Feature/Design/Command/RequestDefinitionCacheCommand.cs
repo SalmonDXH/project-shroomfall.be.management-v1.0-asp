@@ -7,12 +7,15 @@
 
         #region Properties
         public CancellationToken CancellationToken { get; }
+        public bool FullResync { get; } 
         #endregion
 
         public RequestDefinitionCacheCommand(
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool fullResync = false)
         {
             CancellationToken = cancellationToken;
+            FullResync = fullResync;
         }
 
         #region Methods

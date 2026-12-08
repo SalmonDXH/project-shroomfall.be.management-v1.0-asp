@@ -15,6 +15,7 @@ namespace Application.Feature.Design.Handler
         private readonly IUnitOfWork uow;
         private readonly CacheBuilder cacheBuilder;
         private readonly IGameStartupPublisher gameStartupPublisher;
+        private readonly IDefinitionCachePublisher definitionCachePublisher;
         #endregion
 
         #region Properties
@@ -23,8 +24,10 @@ namespace Application.Feature.Design.Handler
         public RequestDefinitionCacheHandler(
             IUnitOfWork uow,
             CacheBuilder cacheBuilder,
-            IGameStartupPublisher gameStartupPublisher)
+            IGameStartupPublisher gameStartupPublisher,
+            IDefinitionCachePublisher definitionCachePublisher)
         {
+            this.definitionCachePublisher = definitionCachePublisher;
             this.uow = uow;
             this.cacheBuilder = cacheBuilder;
             this.gameStartupPublisher = gameStartupPublisher;
@@ -39,8 +42,16 @@ namespace Application.Feature.Design.Handler
             var latest = await definitionVersionLogRepo.GetLatest(Constraint.GLOBAL_DEFINITION_VERSION);
             var version = latest?.Version ?? 0;
 
-            // Start the game service with cache data
             var definitionCache = await cacheBuilder.BuildAsync(version);
+
+            // The game missed a partial release: reload its cache without rebooting the world
+            if (command.FullResync)
+            {
+                await definitionCachePublisher.PublishAsync(definitionCache, command.CancellationToken);
+                return;
+            }
+
+            // Start the game service with cache data
             await gameStartupPublisher.PublishAsync(new GameStartupDTO() { DefinitionCache = definitionCache }, command.CancellationToken);
         }
         #endregion

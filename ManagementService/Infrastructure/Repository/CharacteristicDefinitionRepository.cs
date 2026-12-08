@@ -17,6 +17,12 @@ namespace Infrastructure.Repository
         public CharacteristicDefinitionRepository(ManagementDBContext context) : base(context) { }
 
         #region Methods
+        protected override IQueryable<CharacteristicDefinition> WithDetails(
+            IQueryable<CharacteristicDefinition> query)
+        {
+            return query.Include(l => l.AttributeValues).ThenInclude(a => a.AttributeGrowthValues);
+        }
+
         public override async Task<IEnumerable<CharacteristicDefinition>> GetAllAsync()
         {
             return await dbSet

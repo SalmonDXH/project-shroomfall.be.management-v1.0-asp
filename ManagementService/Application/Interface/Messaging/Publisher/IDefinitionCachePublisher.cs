@@ -7,5 +7,8 @@ namespace Application.Interface.Messaging.Publisher
         Task PublishAsync(
             DefinitionCacheDTO snapshot,
             CancellationToken cancellationToken = default);
+        Task PublishDeltaAsync(
+            DefinitionDeltaDTO delta,
+            CancellationToken cancellationToken = default);
     }
 }

@@ -1,7 +1,8 @@
 ﻿using Application.Interface.Repository;
 using Contract.Enum.WorldDomain;
-using EFCore.BulkExtensions;
+using Domain;
 using Domain.WorldDomain;
+using EFCore.BulkExtensions;
 using Infrastructure.Persistence;
 using Infrastructure.Repository.Base;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,12 @@ namespace Infrastructure.Repository
         public RoomDefinitionRepository(ManagementDBContext context) : base(context) { }
 
         #region Methods
+        protected override IQueryable<RoomDefinition> WithDetails(
+            IQueryable<RoomDefinition> query)
+        {
+            return query.Include(l => l.Cells).Include(l => l.EntitySpawnRules);
+        }
+
         public override async Task<IEnumerable<RoomDefinition>> GetAllAsync()
         {
             return await dbSet
@@ -87,6 +94,9 @@ namespace Infrastructure.Repository
             {
                 await context.BulkInsertAsync(spawnRules.ToList());
             }
+
+            // The bulk writes above skip the change tracker, so mark the room for the next release by hand
+            context.Set<DefinitionChange>().Add(new DefinitionChange(DefinitionChange.Room, roomDefinitionId));
         }
         #endregion
     }

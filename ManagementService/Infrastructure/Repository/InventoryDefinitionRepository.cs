@@ -25,6 +25,12 @@ namespace Infrastructure.Repository
                 .FirstOrDefaultAsync(i => i.EntityDefinitionID == entityId);
         }
 
+        protected override IQueryable<InventoryDefinition> WithDetails(
+            IQueryable<InventoryDefinition> query)
+        {
+            return query.Include(l => l.DefaultItems);
+        }
+
         public override async Task<IEnumerable<InventoryDefinition>> GetAllAsync()
         {
             return await dbSet

@@ -26,7 +26,7 @@ namespace API.GrpcService
             ServerCallContext context)
         {
             await dispatcher.Send<RequestDefinitionCacheCommand>(
-                new RequestDefinitionCacheCommand(context.CancellationToken)
+                new RequestDefinitionCacheCommand(context.CancellationToken, request.FullResync)
             );
 
             return new DefinitionCacheResponse

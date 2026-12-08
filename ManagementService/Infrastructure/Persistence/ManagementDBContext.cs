@@ -41,11 +41,24 @@ namespace Infrastructure.Persistence
         public DbSet<RoomDefinition> RoomDefinitions { get; set; }
 
         public DbSet<DefinitionVersionLog> DefinitionVersionLogs { get; set; }
+        public DbSet<DefinitionChange> DefinitionChanges { get; set; }
         #endregion
 
         public ManagementDBContext(DbContextOptions<ManagementDBContext> options) : base(options) { }
 
         #region Methods
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            DefinitionChangeCollector.AddMarkers(this);
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            DefinitionChangeCollector.AddMarkers(this);
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -1074,6 +1087,22 @@ namespace Infrastructure.Persistence
                 entity.HasIndex(x => x.CreatedAt);
                 entity.HasIndex(x => new { x.Key, x.Version })
                     .IsUnique();
+            });
+
+            modelBuilder.Entity<DefinitionChange>(entity =>
+            {
+                entity.ToTable("DefinitionChanges");
+                entity.HasKey(x => x.ID);
+                entity.Property(x => x.ID)
+                    .ValueGeneratedOnAdd();
+                entity.Property(x => x.Category)
+                    .HasMaxLength(20)
+                    .IsRequired();
+                entity.Property(x => x.RootID)
+                    .HasMaxLength(200)
+                    .IsRequired();
+                entity.Property(x => x.ChangedAt)
+                    .IsRequired();
             });
             #endregion
 

@@ -50,6 +50,7 @@ namespace Infrastructure.Configuration
 
             // VERSION REPOSITORY
             services.AddScoped<IDefinitionVersionLogRepository, DefinitionVersionLogRepository>();
+            services.AddScoped<IDefinitionChangeRepository, DefinitionChangeRepository>();
 
             // MODERATION REPOSITORY
             services.AddScoped<IPlayerReportRepository, PlayerReportRepository>();

@@ -28,6 +28,15 @@ namespace Infrastructure.Messaging.Publisher
                 snapshot,
                 cancellationToken);
         }
+
+        public async Task PublishDeltaAsync(
+            DefinitionDeltaDTO delta,
+            CancellationToken cancellationToken = default)
+        {
+            await publishEndpoint.Publish(
+                delta,
+                cancellationToken);
+        }
         #endregion
     }
 }
