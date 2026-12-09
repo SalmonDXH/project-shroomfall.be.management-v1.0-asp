@@ -91,7 +91,7 @@ namespace Application.Service.DesignService
             {
                 tradingConfig = new TradingConfig
                 {
-                    NPCSellerID = dto.TradingConfig.NPCSellerID,
+                    NPCSellerID = string.IsNullOrWhiteSpace(dto.TradingConfig.NPCSellerID) ? "none" : dto.TradingConfig.NPCSellerID.Trim(),
                     Price = dto.TradingConfig.Price
                 };
             }

@@ -89,7 +89,7 @@ namespace Domain.MetaDomain
             PlaceableConfig = placeableConfig;
             RangedConfig = rangedConfig;
             MeleeConfig = meleeConfig;
-            TradingConfig = TradingConfig;
+            TradingConfig = tradingConfig;
             CostConfig = costConfig;
         }
         #endregion

@@ -442,6 +442,14 @@ namespace Application.UnitTests
             await Upsert(Material());
             Assert.Null(existing.TradingConfig);
         }
+
+        [Fact]
+        public async Task UTCID05_N_TradingWithoutSeller_DefaultsSellerToNone()
+        {
+            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { Price = 120 };
+            await Upsert(dto);
+            items.Verify(r => r.AddAsync(It.Is<ItemDefinition>(i => i.TradingConfig!.NPCSellerID == "none" && i.TradingConfig.Price == 120)), Times.Once);
+        }
     }
 
     public class UC11_UpsertEffectDefinition
