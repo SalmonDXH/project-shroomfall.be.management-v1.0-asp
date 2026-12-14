@@ -38,6 +38,11 @@ namespace Application.Feature.Report.Handler
         public async Task Handle(
             SetPlayerActiveCommand command)
         {
+            if (command.ActorUserID != null && command.ActorUserID == command.UserID)
+                throw new BadRequest(
+                    ApplicationCode.IdentityHandlerCode.ManageUserSelfChange,
+                    "You cannot change your own account status.");
+
             var userRepo = uow.GetRepository<IUserRepository>();
             var target = await userRepo.GetByIdAsync(command.UserID)
                 ?? throw new NotFound(

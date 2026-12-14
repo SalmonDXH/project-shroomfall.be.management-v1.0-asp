@@ -14,6 +14,8 @@ namespace Domain.EntityDomain.Component
         public bool IsAIControlled { get; private set; }
         public string EquippedItemDefinitionID { get; private set; } = string.Empty;
         public float AttackRange { get; private set; }
+        public bool IsBoss { get; private set; }
+        public float ExperienceReward { get; private set; }
         #endregion
 
         protected AIDefinition() : base() { }
@@ -26,7 +28,9 @@ namespace Domain.EntityDomain.Component
             float thinkInterval,
             bool isAIControlled,
             string equippedItemDefinitionId,
-            float attackRange) : base(id, entityDefinitionId)
+            float attackRange,
+            bool isBoss,
+            float experienceReward) : base(id, entityDefinitionId)
         {
             LeashDistance = leashDistance;
             AggroRadius = aggroRadius;
@@ -34,6 +38,8 @@ namespace Domain.EntityDomain.Component
             IsAIControlled = isAIControlled;
             EquippedItemDefinitionID = equippedItemDefinitionId;
             AttackRange = attackRange;
+            IsBoss = isBoss;
+            ExperienceReward = experienceReward;
         }
 
         #region Methods

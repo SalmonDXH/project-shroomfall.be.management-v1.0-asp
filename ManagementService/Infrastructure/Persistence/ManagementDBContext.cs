@@ -39,6 +39,8 @@ namespace Infrastructure.Persistence
         public DbSet<ItemDefinition> ItemDefinitions { get; set; }
 
         public DbSet<RoomDefinition> RoomDefinitions { get; set; }
+        public DbSet<RunDefinition> RunDefinitions { get; set; }
+        public DbSet<RunLevel> RunLevels { get; set; }
 
         public DbSet<DefinitionVersionLog> DefinitionVersionLogs { get; set; }
         public DbSet<DefinitionChange> DefinitionChanges { get; set; }
@@ -93,6 +95,12 @@ namespace Infrastructure.Persistence
                     .IsRequired();
                 entity.Property(x => x.AttackRange)
                     .IsRequired();
+                entity.Property(x => x.IsBoss)
+                    .IsRequired()
+                    .HasDefaultValue(false);
+                entity.Property(x => x.ExperienceReward)
+                    .IsRequired()
+                    .HasDefaultValue(0f);
 
                 // ─────────────────────────────
                 // Indexes
@@ -962,6 +970,35 @@ namespace Infrastructure.Persistence
                     .WithOne(x => x.RoomDefinition)
                     .HasForeignKey(x => x.RoomDefinitionID)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<RunDefinition>(entity =>
+            {
+                entity.ToTable("RunDefinitions");
+                entity.HasKey(x => x.ID);
+
+                entity.HasMany(x => x.Levels)
+                    .WithOne(x => x.RunDefinition)
+                    .HasForeignKey(x => x.RunDefinitionID)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<RunLevel>(entity =>
+            {
+                entity.ToTable("RunLevels");
+
+                // One row per room playable at a level: a level with several rooms picks one at random
+                entity.HasKey(x => new { x.RunDefinitionID, x.LevelNumber, x.RoomDefinitionID });
+
+                entity.Property(x => x.LevelNumber)
+                    .IsRequired();
+
+                entity.HasOne(x => x.RoomDefinition)
+                    .WithMany()
+                    .HasForeignKey(x => x.RoomDefinitionID)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(x => x.RoomDefinitionID);
             });
 
             modelBuilder.Entity<Cell>(entity =>

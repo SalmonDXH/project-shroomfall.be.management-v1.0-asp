@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class inital : Migration
+    public partial class initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -22,6 +22,8 @@ namespace Infrastructure.Migrations
                     IsAIControlled = table.Column<bool>(type: "bit", nullable: false),
                     EquippedItemDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     AttackRange = table.Column<float>(type: "real", nullable: false),
+                    IsBoss = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ExperienceReward = table.Column<float>(type: "real", nullable: false, defaultValue: 0f),
                     EntityDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
@@ -256,6 +258,17 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "RunDefinitions",
+                columns: table => new
+                {
+                    ID = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RunDefinitions", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "TriggeredEffectDefinitions",
                 columns: table => new
                 {
@@ -435,6 +448,31 @@ namespace Infrastructure.Migrations
                         name: "FK_EntitySpawnRules_RoomDefinitions_RoomDefinitionID",
                         column: x => x.RoomDefinitionID,
                         principalTable: "RoomDefinitions",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RunLevels",
+                columns: table => new
+                {
+                    RunDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    LevelNumber = table.Column<int>(type: "int", nullable: false),
+                    RoomDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RunLevels", x => new { x.RunDefinitionID, x.LevelNumber, x.RoomDefinitionID });
+                    table.ForeignKey(
+                        name: "FK_RunLevels_RoomDefinitions_RoomDefinitionID",
+                        column: x => x.RoomDefinitionID,
+                        principalTable: "RoomDefinitions",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_RunLevels_RunDefinitions_RunDefinitionID",
+                        column: x => x.RunDefinitionID,
+                        principalTable: "RunDefinitions",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -709,6 +747,11 @@ namespace Infrastructure.Migrations
                 column: "MaterialItemDefinitionID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RunLevels_RoomDefinitionID",
+                table: "RunLevels",
+                column: "RoomDefinitionID");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_TriggeredEffectDefinitions_EntityDefinitionID",
                 table: "TriggeredEffectDefinitions",
                 column: "EntityDefinitionID",
@@ -797,6 +840,9 @@ namespace Infrastructure.Migrations
                 name: "RequiredMaterials");
 
             migrationBuilder.DropTable(
+                name: "RunLevels");
+
+            migrationBuilder.DropTable(
                 name: "TriggeredEffectDefinitions");
 
             migrationBuilder.DropTable(
@@ -809,9 +855,6 @@ namespace Infrastructure.Migrations
                 name: "EntityDefinitions");
 
             migrationBuilder.DropTable(
-                name: "RoomDefinitions");
-
-            migrationBuilder.DropTable(
                 name: "InventoryDefinitions");
 
             migrationBuilder.DropTable(
@@ -819,6 +862,12 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "ItemDefinitions");
+
+            migrationBuilder.DropTable(
+                name: "RoomDefinitions");
+
+            migrationBuilder.DropTable(
+                name: "RunDefinitions");
 
             migrationBuilder.DropTable(
                 name: "Users");

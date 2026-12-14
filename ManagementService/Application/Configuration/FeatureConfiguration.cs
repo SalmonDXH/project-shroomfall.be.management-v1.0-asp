@@ -34,13 +34,6 @@ namespace Application.Configuration
             // CORE FEATURE
             services.AddScoped<IDispatcher, Dispatcher>();
 
-            // IDENTITY FEATURE
-            services.AddScoped<IHandler<GoogleAuthCommand, TokenDTO>, GoogleAuthHandler>();
-            services.AddScoped<IHandler<LoginCommand, TokenDTO>, LoginHandler>();
-            services.AddScoped<IHandler<RefreshTokenCommand, TokenDTO>, RefreshTokenHandler>();
-            services.AddScoped<IHandler<RegisterCommand, TokenDTO>, RegisterHandler>();
-            services.AddScoped<IHandler<UpdateProfileCommand>, UpdateProfileHandler>();
-
             // DESIGN FEATURE
             services.AddScoped<IHandler<CreateCurrencyBundleDefinitionCommand>, CreateCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<DeleteCurrencyBundleDefinitionCommand>, DeleteCurrencyBundleDefinitionHandler>();
@@ -58,6 +51,7 @@ namespace Application.Configuration
             services.AddScoped<IHandler<ImportItemDefinitionCommand>, ImportItemDefinitionHandler>();
             services.AddScoped<IHandler<ImportLocalizationEntryCommand>, ImportLocalizationEntryHandler>();
             services.AddScoped<IHandler<ImportRoomDefinitionCommand>, ImportRoomDefinitionHandler>();
+            services.AddScoped<IHandler<ImportRunDefinitionCommand>, ImportRunDefinitionHandler>();
             services.AddScoped<IHandler<RequestDefinitionCacheCommand>, RequestDefinitionCacheHandler>();
             services.AddScoped<IHandler<UpdateCurrencyBundleDefinitionCommand>, UpdateCurrencyBundleDefinitionHandler>();
             services.AddScoped<IHandler<UpdateDefinitionCommand>, UpdateDefinitionHandler>();
@@ -65,6 +59,16 @@ namespace Application.Configuration
             services.AddScoped<IHandler<UpsertEffectDefinitionCommand>, UpsertEffectDefinitionHandler>();
             services.AddScoped<IHandler<UpsertEntityDefinitionCommand>, UpsertEntityDefinitionHandler>();
             services.AddScoped<IHandler<UpsertItemDefinitionCommand>, UpsertItemDefinitionHandler>();
+
+            // IDENTITY FEATURE
+            services.AddScoped<IHandler<GoogleAuthCommand, TokenDTO>, GoogleAuthHandler>();
+            services.AddScoped<IHandler<LoginCommand, TokenDTO>, LoginHandler>();
+            services.AddScoped<IHandler<RefreshTokenCommand, TokenDTO>, RefreshTokenHandler>();
+            services.AddScoped<IHandler<RegisterCommand, TokenDTO>, RegisterHandler>();
+            services.AddScoped<IHandler<UpdateProfileCommand>, UpdateProfileHandler>();
+            services.AddScoped<IHandler<ChangePasswordCommand>, ChangePasswordHandler>();
+            services.AddScoped<IHandler<FetchUsersCommand, PagedResponseDTO<UserSummaryDTO>>, FetchUsersHandler>();
+            services.AddScoped<IHandler<UpdateUserRoleCommand>, UpdateUserRoleHandler>();
 
             // PAYMENT FEATURE
             services.AddScoped<IHandler<BuyCurrencyBundleCommand, CurrencyBundlePaymentDTO>, BuyCurrencyBundleHandler>();

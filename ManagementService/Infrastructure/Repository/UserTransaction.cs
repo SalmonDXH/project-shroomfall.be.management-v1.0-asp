@@ -14,7 +14,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public UserTransactionRepository(ManagementDBContext context) : base(context) { }
+        public UserTransactionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         public async Task<UserTransaction?> GetByOrderCodeAsync(

@@ -47,9 +47,11 @@ namespace Application.Service.DesignService
             var effectRepository = uow.GetRepository<IEffectDefinitionRepository>();
             var itemRepository = uow.GetRepository<IItemDefinitionRepository>();
             var roomRepository = uow.GetRepository<IRoomDefinitionRepository>();
+            var runRepository = uow.GetRepository<IRunDefinitionRepository>();
 
             // Prepare cache data DTO
             var roomDefinitions = await roomRepository.GetAllAsync();
+            var runDefinitions = await runRepository.GetAllAsync();
             var definitionCache = new DefinitionCacheDTO
             {
                 Version = version,
@@ -68,7 +70,9 @@ namespace Application.Service.DesignService
                 Rooms = mapper.Map<List<RoomDefinitionDTO>>(roomDefinitions),
                 EntitySpawnRules = mapper.Map<List<EntitySpawnRuleDTO>>(roomDefinitions.SelectMany(room => room.EntitySpawnRules)),
                 Cells = mapper.Map<List<CellDTO>>(roomDefinitions.SelectMany(room => room.Cells)),
-                Locales = mapper.Map<List<LocaleDTO>>(await localeRepository.GetAllAsync())
+                Locales = mapper.Map<List<LocaleDTO>>(await localeRepository.GetAllAsync()),
+                Runs = mapper.Map<List<RunDefinitionDTO>>(runDefinitions),
+                RunLevels = mapper.Map<List<RunLevelDTO>>(runDefinitions.SelectMany(run => run.Levels))
             };
 
             return definitionCache;
@@ -139,6 +143,15 @@ namespace Application.Service.DesignService
             {
                 delta.FullLocales = true;
                 c.Locales = mapper.Map<List<LocaleDTO>>(await uow.GetRepository<ILocaleRepository>().GetAllAsync());
+            }
+
+            // RUNS (always whole)
+            if (changes.Any(x => x.Category == DefinitionChange.Run))
+            {
+                var runs = (await uow.GetRepository<IRunDefinitionRepository>().GetAllAsync()).ToList();
+                delta.FullRuns = true;
+                c.Runs = mapper.Map<List<RunDefinitionDTO>>(runs);
+                c.RunLevels = mapper.Map<List<RunLevelDTO>>(runs.SelectMany(run => run.Levels));
             }
 
             return delta;

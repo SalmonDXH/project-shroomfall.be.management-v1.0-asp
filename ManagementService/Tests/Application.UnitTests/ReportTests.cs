@@ -189,6 +189,20 @@ namespace Application.UnitTests
         }
 
         [Fact]
+        public async Task UTCID07_A_AdminChangesOwnStatus_ThrowsBadRequest()
+        {
+            await Assert.ThrowsAsync<BadRequest>(() => Sut.Handle(new SetPlayerActiveCommand("u2", false, "admin u2", null, "u2")));
+            Assert.True(target.IsActive);
+        }
+
+        [Fact]
+        public async Task UTCID08_N_AdminDeactivatesOtherUser_Works()
+        {
+            await Sut.Handle(new SetPlayerActiveCommand("u2", false, "admin u1", "spam", "u1"));
+            Assert.False(target.IsActive);
+        }
+
+        [Fact]
         public async Task UTCID02_N_Activate_RestoresAccountWithoutKick()
         {
             target.Deactivate("toxic");

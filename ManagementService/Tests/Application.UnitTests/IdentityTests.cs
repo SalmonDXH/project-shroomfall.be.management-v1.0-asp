@@ -1,6 +1,7 @@
 using Application.Feature.Identity.Command;
 using Application.Feature.Identity.Handler;
 using Contract.DTO.Feature.Identity.Command;
+using Contract.Enum.IdentityDomain;
 using Domain.DomainException;
 using Domain.IdentityDomain;
 using Google.Apis.Auth;
@@ -272,6 +273,116 @@ namespace Application.UnitTests
         {
             f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(Fixture.NewUser());
             await Assert.ThrowsAsync<BadRequest>(() => Sut.Handle(new UpdateProfileCommand("u1", new UpdateProfileDTO())));
+        }
+    }
+
+    public class UC05_ChangePassword
+    {
+        private readonly Fixture f = new();
+        private ChangePasswordHandler Sut => new(f.Uow.Object);
+
+        private Task Change(string current, string next) =>
+            Sut.Handle(new ChangePasswordCommand("u1", new ChangePasswordDTO { CurrentPassword = current, NewPassword = next }));
+
+        [Fact]
+        public async Task UTCID01_N_CorrectCurrent_ChangesPasswordAndSaves()
+        {
+            var user = Fixture.NewUser();
+            f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(user);
+            await Change("Secret@123", "NewSecret@456");
+            user.VerifyPassword("NewSecret@456");
+            Assert.Throws<Unauthorized>(() => user.VerifyPassword("Secret@123"));
+            f.Uow.Verify(u => u.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task UTCID02_A_WrongCurrent_ThrowsBadRequest()
+        {
+            f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(Fixture.NewUser());
+            await Assert.ThrowsAsync<BadRequest>(() => Change("wrong", "NewSecret@456"));
+            f.Uow.Verify(u => u.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UTCID03_A_SameAsCurrent_ThrowsBadRequest()
+        {
+            f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(Fixture.NewUser());
+            await Assert.ThrowsAsync<BadRequest>(() => Change("Secret@123", "Secret@123"));
+        }
+
+        [Fact]
+        public async Task UTCID04_A_EmptyNew_ThrowsBadRequest()
+        {
+            f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(Fixture.NewUser());
+            await Assert.ThrowsAsync<BadRequest>(() => Change("Secret@123", " "));
+        }
+
+        [Fact]
+        public async Task UTCID05_A_GoogleOnlyAccount_ThrowsBadRequest()
+        {
+            f.Users.Setup(r => r.GetByIdAsync("u1")).ReturnsAsync(Fixture.NewUser(password: null, googleId: "g-1"));
+            await Assert.ThrowsAsync<BadRequest>(() => Change("Secret@123", "NewSecret@456"));
+        }
+
+        [Fact]
+        public async Task UTCID06_A_UserNotFound_ThrowsNotFound()
+        {
+            await Assert.ThrowsAsync<NotFound>(() => Change("Secret@123", "NewSecret@456"));
+        }
+    }
+
+    public class UC22_ManageUser
+    {
+        private readonly Fixture f = new();
+        private readonly User target = Fixture.NewUser("u2", "Bob", "bob@mail.com");
+        private UpdateUserRoleHandler RoleSut => new(f.Uow.Object);
+        private FetchUsersHandler FetchSut => new(f.Uow.Object);
+
+        public UC22_ManageUser() => f.Users.Setup(r => r.GetByIdAsync("u2")).ReturnsAsync(target);
+
+        [Fact]
+        public async Task UTCID01_N_ChangeRole_UpdatesRoleAndDropsRefreshToken()
+        {
+            target.SetRefreshToken("rt", DateTime.UtcNow.AddDays(1));
+            await RoleSut.Handle(new UpdateUserRoleCommand("admin", "u2", Role.Designer));
+            Assert.Equal(Role.Designer, target.Role);
+            Assert.Null(target.RefreshToken);
+            f.Uow.Verify(u => u.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task UTCID02_A_ChangeOwnRole_ThrowsBadRequest()
+        {
+            await Assert.ThrowsAsync<BadRequest>(() => RoleSut.Handle(new UpdateUserRoleCommand("u2", "u2", Role.Player)));
+            f.Uow.Verify(u => u.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UTCID03_A_UndefinedRole_ThrowsBadRequest()
+        {
+            await Assert.ThrowsAsync<BadRequest>(() => RoleSut.Handle(new UpdateUserRoleCommand("admin", "u2", (Role)99)));
+        }
+
+        [Fact]
+        public async Task UTCID04_A_UserNotFound_ThrowsNotFound()
+        {
+            await Assert.ThrowsAsync<NotFound>(() => RoleSut.Handle(new UpdateUserRoleCommand("admin", "ghost", Role.Player)));
+        }
+
+        [Fact]
+        public async Task UTCID05_N_FetchUsers_MapsWithoutSecretsAndClampsPaging()
+        {
+            var google = Fixture.NewUser("u3", "Gina", null, password: null, googleId: "g-1");
+            f.Users.Setup(r => r.GetPagedUsersAsync("bo", null, true, 1, 100))
+                .ReturnsAsync((new[] { target, google }, 2));
+
+            var page = await FetchSut.Handle(new FetchUsersCommand(new UserQueryDTO { SearchTerm = "bo", IsActive = true, PageNumber = 0, PageSize = 1000 }));
+
+            Assert.Equal(2, page.TotalCount);
+            Assert.Equal(100, page.PageSize);
+            Assert.True(page.Items[0].HasPassword);
+            Assert.False(page.Items[1].HasPassword);
+            Assert.True(page.Items[1].HasGoogle);
         }
     }
 }

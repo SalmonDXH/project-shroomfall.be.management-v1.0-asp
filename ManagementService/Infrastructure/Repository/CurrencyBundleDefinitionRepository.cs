@@ -14,7 +14,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public CurrencyBundleDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public CurrencyBundleDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         public async Task<List<CurrencyBundleDefinition>> GetActiveAsync(

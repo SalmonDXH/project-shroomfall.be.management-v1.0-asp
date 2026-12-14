@@ -47,6 +47,7 @@ namespace Infrastructure.Configuration
 
             // WORLD REPOSITORY
             services.AddScoped<IRoomDefinitionRepository, RoomDefinitionRepository>();
+            services.AddScoped<IRunDefinitionRepository, RunDefinitionRepository>();
 
             // VERSION REPOSITORY
             services.AddScoped<IDefinitionVersionLogRepository, DefinitionVersionLogRepository>();

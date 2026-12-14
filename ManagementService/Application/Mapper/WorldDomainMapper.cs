@@ -20,6 +20,11 @@ namespace Application.Mapper
             CreateMap<RoomPresentationDefinition, RoomPresentationDefinitionDTO>();
             CreateMap<RoomDefinition, RoomDefinitionDTO>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID));
+
+            // Run
+            CreateMap<RunDefinition, RunDefinitionDTO>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID));
+            CreateMap<RunLevel, RunLevelDTO>();
         }
 
         #region Methods

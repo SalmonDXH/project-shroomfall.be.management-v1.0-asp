@@ -1,4 +1,5 @@
 ﻿using Application.Interface.Repository.Base;
+using Contract.Enum.IdentityDomain;
 using Domain.IdentityDomain;
 
 namespace Application.Interface.Repository
@@ -11,5 +12,11 @@ namespace Application.Interface.Repository
             string googleId);
         Task<User?> GetByRefreshTokenAsync(
             string refreshToken);
+        Task<(IEnumerable<User> Items, int TotalCount)> GetPagedUsersAsync(
+            string? searchTerm,
+            Role? role,
+            bool? isActive,
+            int pageNumber,
+            int pageSize);
     }
 }

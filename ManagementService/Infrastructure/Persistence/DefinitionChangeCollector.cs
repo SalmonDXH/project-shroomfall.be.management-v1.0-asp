@@ -49,6 +49,9 @@ namespace Infrastructure.Persistence
                 case Cell c: return (DefinitionChange.Room, c.RoomDefinitionID);
                 case EntitySpawnRule s: return (DefinitionChange.Room, s.RoomDefinitionID);
 
+                // Runs are small: always resent whole
+                case RunDefinition or RunLevel: return (DefinitionChange.Run, DefinitionChange.All);
+
                 // shortcut: locales always resend in full; per-entry merge when locale size makes that slow
                 case Locale or LocalizationEntry: return (DefinitionChange.Locale, DefinitionChange.All);
             }

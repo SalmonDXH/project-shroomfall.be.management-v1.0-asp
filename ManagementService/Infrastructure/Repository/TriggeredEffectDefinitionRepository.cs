@@ -13,7 +13,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public TriggeredEffectDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public TriggeredEffectDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         #endregion

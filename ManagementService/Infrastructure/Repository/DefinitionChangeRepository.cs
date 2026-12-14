@@ -15,7 +15,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public DefinitionChangeRepository(ManagementDBContext context) : base(context) { }
+        public DefinitionChangeRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         public async Task<List<DefinitionChange>> GetPendingAsync()

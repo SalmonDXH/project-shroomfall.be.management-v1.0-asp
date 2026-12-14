@@ -17,7 +17,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public RoomDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public RoomDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         protected override IQueryable<RoomDefinition> WithDetails(

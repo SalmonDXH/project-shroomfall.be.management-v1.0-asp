@@ -76,7 +76,9 @@ namespace Application.Service.DesignService
                 dto.ThinkInterval,
                 dto.IsAIControlled,
                 dto.EquippedItemDefinitionID,
-                dto.AttackRange);
+                dto.AttackRange,
+                dto.IsBoss,
+                dto.ExperienceReward);
 
             await uow.GetRepository<IAIDefinitionRepository>().UpsertAsync(component);
         }

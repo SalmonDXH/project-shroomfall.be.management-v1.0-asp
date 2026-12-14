@@ -136,6 +136,48 @@ namespace Domain.IdentityDomain
                     $"Session validation failed. The refresh token has expired for User ID: '{ID}' ({Name}).");
         }
 
+        public void ChangePassword(
+            string currentPassword,
+            string newPassword)
+        {
+            // BadRequest, not Unauthorized: a 401 would make clients drop the session
+            if (PasswordHash == null)
+                throw new BadRequest(
+                    DomainCode.UserCode.PasswordNotSet,
+                    "This account signs in with Google and has no password.");
+
+            var password = Password.FromHash(PasswordHash);
+            if (!password.Verify(currentPassword ?? string.Empty))
+                throw new BadRequest(
+                    DomainCode.UserCode.WrongCurrentPassword,
+                    $"Password change failed for User ID: '{ID}' ({Name}). The current password is incorrect.");
+
+            if (password.Verify(newPassword ?? string.Empty))
+                throw new BadRequest(
+                    DomainCode.UserCode.SamePassword,
+                    $"Password change failed for User ID: '{ID}' ({Name}). The new password matches the current one.");
+
+            PasswordHash = Password.Create(newPassword!).Hash;
+        }
+
+        public void ChangeRole(
+            Role role)
+        {
+            if (!System.Enum.IsDefined(typeof(Role), role))
+                throw new BadRequest(
+                    DomainCode.UserCode.RoleInvalid,
+                    $"Role change failed for User ID: '{ID}' ({Name}). Role '{role}' is not defined.");
+
+            if (Role == role)
+                return;
+
+            Role = role;
+
+            // Old tokens carry the old role, so the user has to sign in again once the access token expires
+            RefreshToken = null;
+            RefreshTokenExpiry = null;
+        }
+
         public void UpdateProfile(
             string? name,
             DateTime? dob,

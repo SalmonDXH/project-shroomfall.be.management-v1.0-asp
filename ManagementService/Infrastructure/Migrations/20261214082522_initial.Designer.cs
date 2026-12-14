@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ManagementDBContext))]
-    [Migration("20261208061128_inital")]
-    partial class inital
+    [Migration("20261214082522_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -101,8 +101,18 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<float>("ExperienceReward")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0f);
+
                     b.Property<bool>("IsAIControlled")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsBoss")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<float>("LeashDistance")
                         .HasColumnType("real");
@@ -840,6 +850,34 @@ namespace Infrastructure.Migrations
                     b.ToTable("RoomDefinitions", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.WorldDomain.RunDefinition", b =>
+                {
+                    b.Property<string>("ID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("RunDefinitions", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.WorldDomain.RunLevel", b =>
+                {
+                    b.Property<string>("RunDefinitionID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("LevelNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RoomDefinitionID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("RunDefinitionID", "LevelNumber", "RoomDefinitionID");
+
+                    b.HasIndex("RoomDefinitionID");
+
+                    b.ToTable("RunLevels", (string)null);
+                });
+
             modelBuilder.Entity("Domain.EntityDomain.Component.AppearanceDefinition", b =>
                 {
                     b.OwnsOne("Contract.Common.HSV", "SkinColor", b1 =>
@@ -1316,6 +1354,25 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Domain.WorldDomain.RunLevel", b =>
+                {
+                    b.HasOne("Domain.WorldDomain.RoomDefinition", "RoomDefinition")
+                        .WithMany()
+                        .HasForeignKey("RoomDefinitionID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.WorldDomain.RunDefinition", "RunDefinition")
+                        .WithMany("Levels")
+                        .HasForeignKey("RunDefinitionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RoomDefinition");
+
+                    b.Navigation("RunDefinition");
+                });
+
             modelBuilder.Entity("Domain.EntityDomain.Component.AttributeValue", b =>
                 {
                     b.Navigation("AttributeGrowthValues");
@@ -1351,6 +1408,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("Cells");
 
                     b.Navigation("EntitySpawnRules");
+                });
+
+            modelBuilder.Entity("Domain.WorldDomain.RunDefinition", b =>
+                {
+                    b.Navigation("Levels");
                 });
 #pragma warning restore 612, 618
         }

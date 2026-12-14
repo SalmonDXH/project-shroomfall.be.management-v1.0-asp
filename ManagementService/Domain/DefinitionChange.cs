@@ -8,6 +8,7 @@
         public const string Effect = "Effect";
         public const string Room = "Room";
         public const string Locale = "Locale";
+        public const string Run = "Run";
 
         // RootID meaning "the whole category changed": the release resends that category in full
         public const string All = "*";

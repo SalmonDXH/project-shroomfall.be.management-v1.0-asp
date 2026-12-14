@@ -12,7 +12,8 @@ namespace Application
         #endregion
 
         #region Methods
-        public static IServiceCollection AddApplication(this IServiceCollection services)
+        public static IServiceCollection AddApplication(
+            this IServiceCollection services)
         {
             // ─────────────────────────────
             // FEATURES

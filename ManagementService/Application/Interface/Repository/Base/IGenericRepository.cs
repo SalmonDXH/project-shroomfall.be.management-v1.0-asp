@@ -8,8 +8,6 @@ namespace Application.Interface.Repository.Base
         Task<T?> GetByIdAsync<TKey>(
             TKey id);
         Task<IEnumerable<T>> GetAllAsync();
-
-        // Untracked, with the child rows a definition carries; for types keyed by a single string ID
         Task<IEnumerable<T>> GetByIdsAsync(
             IEnumerable<string> ids);
         Task AddAsync(

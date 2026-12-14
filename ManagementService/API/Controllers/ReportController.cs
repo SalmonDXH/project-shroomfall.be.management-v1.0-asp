@@ -1,7 +1,6 @@
 ﻿using API.Helper;
 using Application.Feature.Abstraction;
 using Application.Feature.Report.Command;
-using Application.Feature.Report.Handler;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

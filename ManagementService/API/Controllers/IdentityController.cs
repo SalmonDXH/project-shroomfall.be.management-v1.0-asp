@@ -88,6 +88,20 @@ namespace API.Controllers
 
             return NoContent();
         }
+
+        [Authorize]
+        [HttpPut("password")]
+        public async Task<IActionResult> ChangePassword(
+            [FromBody] ChangePasswordDTO dto)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            await dispatcher.Send<ChangePasswordCommand>(
+                new ChangePasswordCommand(userId, dto)
+            );
+
+            return NoContent();
+        }
         #endregion
     }
 }

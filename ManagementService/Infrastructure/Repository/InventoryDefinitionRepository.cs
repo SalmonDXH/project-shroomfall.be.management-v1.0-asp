@@ -14,7 +14,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public InventoryDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public InventoryDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         public override async Task<InventoryDefinition?> GetByEntityIdAsync(

@@ -14,7 +14,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public CharacteristicDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public CharacteristicDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         protected override IQueryable<CharacteristicDefinition> WithDetails(

@@ -241,6 +241,20 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
+        [HttpPost("run-definition/upload")]
+        public async Task<IActionResult> ImportRunDefinition(
+            IFormFile file)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            await dispatcher.Send<ImportRunDefinitionCommand>(
+                new ImportRunDefinitionCommand(file)
+            );
+
+            return Ok();
+        }
+
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
         [HttpPost("localization-entry/{localeCode}/upload")]
         public async Task<IActionResult> ImportLocalizationEntries(
             [FromRoute] string localeCode,

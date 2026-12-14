@@ -102,7 +102,6 @@ namespace Infrastructure.Configuration
 
             return services;
         }
-        #endregion
 
         private static string RequireEnv(
             string name,
@@ -116,5 +115,6 @@ namespace Infrastructure.Configuration
 
             return value;
         }
+        #endregion
     }
 }

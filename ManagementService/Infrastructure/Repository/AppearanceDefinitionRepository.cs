@@ -13,7 +13,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public AppearanceDefinitionRepository(ManagementDBContext context) : base(context) { }
+        public AppearanceDefinitionRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         #endregion

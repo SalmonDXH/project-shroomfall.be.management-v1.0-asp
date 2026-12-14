@@ -14,7 +14,8 @@ namespace Infrastructure.Repository
         #region Properties
         #endregion
 
-        public PlayerReportRepository(ManagementDBContext context) : base(context) { }
+        public PlayerReportRepository(
+            ManagementDBContext context) : base(context) { }
 
         #region Methods
         public async Task<int> CountPendingByReporterAsync(
