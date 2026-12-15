@@ -30,6 +30,9 @@ namespace Application.Mapper
             CreateMap<RangedConfig, RangedConfigDTO>();
             CreateMap<MeleeConfig, MeleeConfigDTO>();
             CreateMap<TradingConfig, TradingConfigDTO>();
+            CreateMap<UpgradeConfig, UpgradeConfigDTO>();
+            CreateMap<UpgradeStep, UpgradeStepDTO>();
+            CreateMap<UpgradeMaterial, RequiredMaterialDTO>();
             CreateMap<CostConfig, CostConfigDTO>();
             CreateMap<RequiredMaterial, RequiredMaterialDTO>();
             CreateMap<ItemPresentationDefinition, ItemPresentationDefinitionDTO>();

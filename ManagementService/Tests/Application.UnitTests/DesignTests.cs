@@ -299,7 +299,7 @@ namespace Application.UnitTests
         protected static ItemDefinition Existing(string id, TradingConfig? trading) => new(
             id, ItemType.Material, ItemCategory.Material, 99, null, null,
             new ItemPresentationDefinition(new LocalizedText { NameKey = $"item.{id}.name", DescriptionKey = $"item.{id}.description" }, id),
-            null, null, null, null, null, trading, new CostConfig());
+            null, null, null, null, null, trading, null, new CostConfig());
 
         protected Task Upsert(ItemDefinitionDTO dto) => Sut.Handle(new UpsertItemDefinitionCommand("d1", dto));
     }
@@ -412,9 +412,9 @@ namespace Application.UnitTests
         [Fact]
         public async Task UTCID01_N_NewItemWithTrading_StoresSellerAndPrice()
         {
-            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { NPCSellerID = "npc-merchant", Price = 120 };
+            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { Price = 120 };
             await Upsert(dto);
-            items.Verify(r => r.AddAsync(It.Is<ItemDefinition>(i => i.TradingConfig != null && i.TradingConfig.NPCSellerID == "npc-merchant" && i.TradingConfig.Price == 120)), Times.Once);
+            items.Verify(r => r.AddAsync(It.Is<ItemDefinition>(i => i.TradingConfig != null && i.TradingConfig.Price == 120)), Times.Once);
         }
 
         [Fact]
@@ -427,9 +427,9 @@ namespace Application.UnitTests
         [Fact]
         public async Task UTCID03_N_ExistingItemNewPrice_UpdatesPrice()
         {
-            var existing = Existing("mushroom-cap", new TradingConfig { NPCSellerID = "npc-merchant", Price = 100 });
+            var existing = Existing("mushroom-cap", new TradingConfig { Price = 100 });
             items.Setup(r => r.GetByIdAsync("mushroom-cap")).ReturnsAsync(existing);
-            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { NPCSellerID = "npc-merchant", Price = 150 };
+            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { Price = 150 };
             await Upsert(dto);
             Assert.Equal(150, existing.TradingConfig!.Price);
         }
@@ -437,18 +437,10 @@ namespace Application.UnitTests
         [Fact]
         public async Task UTCID04_N_ExistingItemTradingRemoved_BecomesNotTradable()
         {
-            var existing = Existing("mushroom-cap", new TradingConfig { NPCSellerID = "npc-merchant", Price = 100 });
+            var existing = Existing("mushroom-cap", new TradingConfig { Price = 100 });
             items.Setup(r => r.GetByIdAsync("mushroom-cap")).ReturnsAsync(existing);
             await Upsert(Material());
             Assert.Null(existing.TradingConfig);
-        }
-
-        [Fact]
-        public async Task UTCID05_N_TradingWithoutSeller_DefaultsSellerToNone()
-        {
-            var dto = Material(); dto.TradingConfig = new TradingConfigDTO { Price = 120 };
-            await Upsert(dto);
-            items.Verify(r => r.AddAsync(It.Is<ItemDefinition>(i => i.TradingConfig!.NPCSellerID == "none" && i.TradingConfig.Price == 120)), Times.Once);
         }
     }
 

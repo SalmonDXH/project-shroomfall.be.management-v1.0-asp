@@ -167,6 +167,7 @@ namespace Infrastructure.Migrations
                 {
                     ID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SlotCount = table.Column<int>(type: "int", nullable: false),
+                    AllowedItemTypes = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "[]"),
                     EntityDefinitionID = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
@@ -190,8 +191,8 @@ namespace Infrastructure.Migrations
                     PlaceableConfig_EntityDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RangedConfig_EntityDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     MeleeConfig_EntityDefinitionID = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    TradingConfig_NPCSellerID = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     TradingConfig_Price = table.Column<int>(type: "int", nullable: true),
+                    UpgradeConfig = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CostConfig_Method = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ConsumableConfig = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EquippableConfig = table.Column<string>(type: "nvarchar(max)", nullable: true)

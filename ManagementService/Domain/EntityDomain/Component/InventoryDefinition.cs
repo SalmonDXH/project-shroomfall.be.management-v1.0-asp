@@ -12,6 +12,7 @@ namespace Domain.EntityDomain.Component
         public int SlotCount { get; private set; }
 
         public List<InventoryEntry> DefaultItems { get; private set; } = new();
+        public List<ItemType> AllowedItemTypes { get; private set; } = new();
         #endregion
 
         protected InventoryDefinition() : base() { }
@@ -19,9 +20,11 @@ namespace Domain.EntityDomain.Component
         public InventoryDefinition(
             Guid id,
             string entityDefinitionId,
-            int slotCount) : base(id, entityDefinitionId)
+            int slotCount,
+            List<ItemType> allowedItemTypes) : base(id, entityDefinitionId)
         {
             SlotCount = slotCount;
+            AllowedItemTypes = allowedItemTypes;
         }
 
         #region Methods

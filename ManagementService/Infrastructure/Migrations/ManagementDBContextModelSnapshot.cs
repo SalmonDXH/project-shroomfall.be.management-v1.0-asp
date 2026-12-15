@@ -287,6 +287,12 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AllowedItemTypes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("[]");
+
                     b.Property<string>("EntityDefinitionID")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -676,6 +682,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UpgradeConfig")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
 
@@ -1210,10 +1219,6 @@ namespace Infrastructure.Migrations
                         {
                             b1.Property<string>("ItemDefinitionID")
                                 .HasColumnType("nvarchar(450)");
-
-                            b1.Property<string>("NPCSellerID")
-                                .IsRequired()
-                                .HasColumnType("nvarchar(max)");
 
                             b1.Property<int>("Price")
                                 .HasColumnType("int");

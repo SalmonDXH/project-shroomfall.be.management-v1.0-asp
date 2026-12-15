@@ -24,6 +24,7 @@ namespace Domain.MetaDomain
         public RangedConfig? RangedConfig { get; private set; }
         public MeleeConfig? MeleeConfig { get; private set; }
         public TradingConfig? TradingConfig { get; private set; }
+        public UpgradeConfig? UpgradeConfig { get; private set; }
 
         public List<RequiredMaterial> RequiredMaterials { get; private set; } = new();
         
@@ -46,6 +47,7 @@ namespace Domain.MetaDomain
             RangedConfig? rangedConfig,
             MeleeConfig? meleeConfig,
             TradingConfig? tradingConfig,
+            UpgradeConfig? upgradeConfig,
             CostConfig costConfig)
         {
             ID = id;
@@ -61,6 +63,7 @@ namespace Domain.MetaDomain
             RangedConfig = rangedConfig;
             MeleeConfig = meleeConfig;
             TradingConfig = tradingConfig;
+            UpgradeConfig = upgradeConfig;
             CostConfig = costConfig;
         }
 
@@ -77,6 +80,7 @@ namespace Domain.MetaDomain
             RangedConfig? rangedConfig,
             MeleeConfig? meleeConfig,
             TradingConfig? tradingConfig,
+            UpgradeConfig? upgradeConfig,
             CostConfig costConfig)
         {
             Type = type;
@@ -90,6 +94,7 @@ namespace Domain.MetaDomain
             RangedConfig = rangedConfig;
             MeleeConfig = meleeConfig;
             TradingConfig = tradingConfig;
+            UpgradeConfig = upgradeConfig;
             CostConfig = costConfig;
         }
         #endregion
@@ -147,8 +152,25 @@ namespace Domain.MetaDomain
 
     public class TradingConfig
     {
-        public string NPCSellerID { get; set; } = string.Empty;
         public int Price { get; set; }
+    }
+
+    public class UpgradeConfig
+    {
+        public List<UpgradeStep> Steps { get; set; } = new List<UpgradeStep>();
+    }
+
+    public class UpgradeStep
+    {
+        public ItemQuality From { get; set; }
+        public int Price { get; set; }
+        public List<UpgradeMaterial> Materials { get; set; } = new List<UpgradeMaterial>();
+    }
+
+    public class UpgradeMaterial
+    {
+        public string MaterialItemDefinitionID { get; set; } = string.Empty;
+        public int Quantity { get; set; }
     }
 
     public class CostConfig

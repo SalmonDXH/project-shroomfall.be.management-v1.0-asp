@@ -35,6 +35,7 @@ namespace Application.Service.DesignService
             ValidateCategoryConfigurations(dto);
 
             ValidateRequiredMaterials(dto.Id, dto.RequiredMaterials);
+            ValidateUpgradeConfig(dto);
 
             var itemRepo = uow.GetRepository<IItemDefinitionRepository>();
             var existingItem = await itemRepo.GetByIdAsync(dto.Id);
@@ -91,8 +92,25 @@ namespace Application.Service.DesignService
             {
                 tradingConfig = new TradingConfig
                 {
-                    NPCSellerID = string.IsNullOrWhiteSpace(dto.TradingConfig.NPCSellerID) ? "none" : dto.TradingConfig.NPCSellerID.Trim(),
                     Price = dto.TradingConfig.Price
+                };
+            }
+
+            UpgradeConfig? upgradeConfig = null;
+            if (dto.UpgradeConfig != null && dto.UpgradeConfig.Steps.Count > 0)
+            {
+                upgradeConfig = new UpgradeConfig
+                {
+                    Steps = dto.UpgradeConfig.Steps.Select(s => new UpgradeStep
+                    {
+                        From = s.From,
+                        Price = s.Price,
+                        Materials = s.Materials.Select(m => new UpgradeMaterial
+                        {
+                            MaterialItemDefinitionID = m.MaterialItemDefinitionID.Trim(),
+                            Quantity = m.Quantity
+                        }).ToList()
+                    }).ToList()
                 };
             }
 
@@ -121,6 +139,7 @@ namespace Application.Service.DesignService
                     rangedConfig,
                     meleeConfig,
                     tradingConfig,
+                    upgradeConfig,
                     costConfig
                 );
 
@@ -142,6 +161,7 @@ namespace Application.Service.DesignService
                     rangedConfig,
                     meleeConfig,
                     tradingConfig,
+                    upgradeConfig,
                     costConfig
                 );
 
@@ -191,6 +211,30 @@ namespace Application.Service.DesignService
 
                 throw new BadRequest(code, message);
             }
+        }
+
+        private static void ValidateUpgradeConfig(
+            ItemDefinitionDTO dto)
+        {
+            if (dto.UpgradeConfig == null)
+                return;
+
+            foreach (var step in dto.UpgradeConfig.Steps)
+            {
+                // High is the top quality, so there is nothing to upgrade to
+                if (step.From == ItemQuality.High || step.Price < 0)
+                    throw new BadRequest(
+                        ApplicationCode.ItemDefinitionServiceCode.InvalidUpgradeConfig,
+                        $"Upgrade step from {step.From} must start below High and have a price of zero or more.");
+
+                // Same material rules as crafting (and the upgraded item can't be its own material)
+                ValidateRequiredMaterials(dto.Id, step.Materials);
+            }
+
+            if (dto.UpgradeConfig.Steps.GroupBy(s => s.From).Any(g => g.Count() > 1))
+                throw new BadRequest(
+                    ApplicationCode.ItemDefinitionServiceCode.InvalidUpgradeConfig,
+                    "Each quality can only have one upgrade step.");
         }
 
         private static void ValidateRequiredMaterials(

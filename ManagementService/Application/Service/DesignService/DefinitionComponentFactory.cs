@@ -193,7 +193,7 @@ namespace Application.Service.DesignService
             var inventoryId = Guid.NewGuid();
 
             // Prepare inventory 
-            var inventory = new InventoryDefinition(inventoryId, entityDefinitionId, dto.SlotCount);
+            var inventory = new InventoryDefinition(inventoryId, entityDefinitionId, dto.SlotCount, dto.AllowedItemTypes ?? new());
 
             // Prepare default items
             var defaultItems = new List<InventoryEntry>();

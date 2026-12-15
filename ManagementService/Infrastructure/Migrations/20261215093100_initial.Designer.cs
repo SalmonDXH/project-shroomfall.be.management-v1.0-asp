@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ManagementDBContext))]
-    [Migration("20261214082522_initial")]
+    [Migration("20261215093100_initial")]
     partial class initial
     {
         /// <inheritdoc />
@@ -289,6 +289,12 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AllowedItemTypes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("[]");
 
                     b.Property<string>("EntityDefinitionID")
                         .IsRequired()
@@ -679,6 +685,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UpgradeConfig")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
 
@@ -1213,10 +1222,6 @@ namespace Infrastructure.Migrations
                         {
                             b1.Property<string>("ItemDefinitionID")
                                 .HasColumnType("nvarchar(450)");
-
-                            b1.Property<string>("NPCSellerID")
-                                .IsRequired()
-                                .HasColumnType("nvarchar(max)");
 
                             b1.Property<int>("Price")
                                 .HasColumnType("int");

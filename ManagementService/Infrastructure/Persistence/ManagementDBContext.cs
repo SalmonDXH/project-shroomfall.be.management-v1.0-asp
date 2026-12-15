@@ -1,4 +1,5 @@
-﻿using Domain;
+﻿using Contract.Enum.MetaDomain.Item;
+using Domain;
 using Domain.EntityDomain;
 using Domain.EntityDomain.Component;
 using Domain.IdentityDomain;
@@ -331,6 +332,13 @@ namespace Infrastructure.Persistence
                 entity.Property(x => x.EntityDefinitionID)
                     .IsRequired();
                 entity.Property(x => x.SlotCount)
+                    .IsRequired();
+                entity.Property(x => x.AllowedItemTypes)
+                    .HasConversion(
+                        v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                        v => JsonSerializer.Deserialize<List<ItemType>>(v, (JsonSerializerOptions?)null) ?? new List<ItemType>()
+                    )
+                    .HasDefaultValue(new List<ItemType>())
                     .IsRequired();
 
                 // ─────────────────────────────
@@ -880,12 +888,17 @@ namespace Infrastructure.Persistence
 
                 entity.OwnsOne(x => x.TradingConfig, trading =>
                 {
-                    trading.Property(x => x.NPCSellerID)
-                        .IsRequired();
                     trading.Property(x => x.Price)
                         .IsRequired();
                 });
                 entity.Navigation(x => x.TradingConfig)
+                    .IsRequired(false);
+
+                // Nested steps and materials are small, read-only design data: one JSON column, null = not upgradable
+                entity.Property(x => x.UpgradeConfig)
+                    .HasConversion(
+                        v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                        v => v == null ? null : JsonSerializer.Deserialize<UpgradeConfig>(v, (JsonSerializerOptions?)null))
                     .IsRequired(false);
 
                 entity.OwnsOne(x => x.CostConfig, cost =>
