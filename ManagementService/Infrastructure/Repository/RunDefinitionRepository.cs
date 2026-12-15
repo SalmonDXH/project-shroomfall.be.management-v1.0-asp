@@ -32,6 +32,33 @@ namespace Infrastructure.Repository
                 .ToListAsync();
         }
 
+        public async Task<(IEnumerable<RunDefinition> Items, int TotalCount)> GetPagedDefinitionsAsync(
+            string? searchTerm,
+            int pageNumber,
+            int pageSize)
+        {
+            var query = dbSet.AsNoTracking().Include(x => x.Levels).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim().ToLower();
+                // Matches the run ID or any room one of its levels uses
+                query = query.Where(x =>
+                    x.ID.ToLower().Contains(term) ||
+                    x.Levels.Any(l => l.RoomDefinitionID.ToLower().Contains(term)));
+            }
+
+            int totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(x => x.ID)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
         public async Task ReplaceLevelsAsync(
             string runDefinitionId,
             IEnumerable<RunLevel> levels)

@@ -184,6 +184,20 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin) + "," + nameof(Role.GameMaster))]
+        [HttpGet("runs")]
+        public async Task<ActionResult<PagedResponseDTO<RunDefinitionDetailDTO>>> GetAllRuns(
+            [FromQuery] RunDefinitionQueryDTO queries)
+        {
+            var (userId, googleId, role) = ClaimReader.GetIdentity(User);
+
+            var result = await dispatcher.Send<FetchRunDefinitionCommand, PagedResponseDTO<RunDefinitionDetailDTO>>(
+                new FetchRunDefinitionCommand(userId, queries)
+            );
+
+            return Ok(result);
+        }
+
         [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
         [HttpPost("effect-definition/upload")]
         public async Task<IActionResult> ImportEffectDefinitions(

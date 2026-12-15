@@ -25,6 +25,9 @@ namespace Application.Mapper
             CreateMap<RunDefinition, RunDefinitionDTO>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID));
             CreateMap<RunLevel, RunLevelDTO>();
+            CreateMap<RunDefinition, RunDefinitionDetailDTO>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID))
+                .ForMember(dest => dest.Levels, opt => opt.MapFrom(src => src.Levels.OrderBy(l => l.LevelNumber)));
         }
 
         #region Methods
