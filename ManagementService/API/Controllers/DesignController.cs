@@ -269,15 +269,14 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = nameof(Role.Designer) + "," + nameof(Role.Admin))]
-        [HttpPost("localization-entry/{localeCode}/upload")]
+        [HttpPost("localization-entry/upload")]
         public async Task<IActionResult> ImportLocalizationEntries(
-            [FromRoute] string localeCode,
             IFormFile file)
         {
             var (userId, googleId, role) = ClaimReader.GetIdentity(User);
 
             await dispatcher.Send<ImportLocalizationEntryCommand>(
-                new ImportLocalizationEntryCommand(localeCode, file)
+                new ImportLocalizationEntryCommand(file)
             );
 
             return Ok();

@@ -8,15 +8,12 @@ namespace Application.Feature.Design.Command
         #endregion
 
         #region Properties
-        public string LocaleCode { get; }
         public IFormFile File { get; }
         #endregion
 
         public ImportLocalizationEntryCommand(
-            string localeCode,
             IFormFile file)
         {
-            LocaleCode = localeCode;
             File = file;
         }
 

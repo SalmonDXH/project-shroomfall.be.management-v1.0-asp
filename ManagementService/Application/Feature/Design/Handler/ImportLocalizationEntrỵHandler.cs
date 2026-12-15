@@ -55,26 +55,28 @@ namespace Application.Feature.Design.Handler
                     ApplicationCode.DesignHandlerCode.LocalizationFileSchemaParseFailed,
                     "The uploaded file does not contain a valid list of locales.");
 
-            // Take only the locale block matching the url locale
-            var locale = locales.FirstOrDefault(l =>
-                string.Equals(l.Code.Trim(), command.LocaleCode.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (locale == null || locale.LocalizationEntries == null || locale.LocalizationEntries.Count == 0)
-                return;
-
-            var values = new Dictionary<string, string>();
-            foreach (var dto in locale.LocalizationEntries)
-                if (!string.IsNullOrWhiteSpace(dto.Key))
-                    values[dto.Key.Trim()] = dto.Value; // last one wins on duplicate keys
-
-            // Only existing keys of this locale are updated, unknown keys are ignored
             var localeRepo = uow.GetRepository<ILocaleRepository>();
-            var entries = await localeRepo.GetByKeysAsync(command.LocaleCode, values.Keys);
 
-            foreach (var entry in entries)
+            // Every locale block in the file is imported; all are saved together
+            foreach (var locale in locales)
             {
-                var value = values[entry.Key];
-                if (entry.Value != value)
-                    entry.Update(value, entry.Description);
+                if (string.IsNullOrWhiteSpace(locale?.Code) || locale.LocalizationEntries == null || locale.LocalizationEntries.Count == 0)
+                    continue;
+
+                var values = new Dictionary<string, string>();
+                foreach (var dto in locale.LocalizationEntries)
+                    if (!string.IsNullOrWhiteSpace(dto.Key))
+                        values[dto.Key.Trim()] = dto.Value; // last one wins on duplicate keys
+
+                // Only existing keys of this locale are updated; unknown keys and locales are ignored
+                var entries = await localeRepo.GetByKeysAsync(locale.Code, values.Keys);
+
+                foreach (var entry in entries)
+                {
+                    var value = values[entry.Key];
+                    if (entry.Value != value)
+                        entry.Update(value, entry.Description);
+                }
             }
 
             await uow.SaveChangesAsync();
