@@ -818,7 +818,9 @@ namespace Infrastructure.Persistence
                 entity.Property(x => x.MaxDurability)
                     .IsRequired(false);
                 entity.Property(x => x.Cooldown)
-                    .IsRequired();
+                    .IsRequired(false);
+                entity.Property(x => x.EnergyConsume)
+                    .IsRequired(false);
                 entity.Property(x => x.TriggeredAction)
                     .HasConversion<string>()
                     .IsRequired(false);

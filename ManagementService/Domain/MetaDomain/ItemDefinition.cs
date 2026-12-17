@@ -15,7 +15,8 @@ namespace Domain.MetaDomain
         public ItemCategory Category { get; private set; }
         public int? MaxStack { get; private set; }
         public int? MaxDurability { get; private set; }
-        public float Cooldown { get; private set; }
+        public float? Cooldown { get; private set; }
+        public float? EnergyConsume { get; private set; }
         public EntityAction? TriggeredAction { get; private set; }
         public ItemPresentationDefinition Presentation { get; private set; }
 
@@ -40,7 +41,8 @@ namespace Domain.MetaDomain
             ItemCategory category,
             int? maxStack,
             int? maxDurability,
-            float cooldown,
+            float? cooldown,
+            float? energyConsume,
             EntityAction? triggeredAction,
             ItemPresentationDefinition presentation,
             ConsumableConfig? consumableConfig,
@@ -58,6 +60,7 @@ namespace Domain.MetaDomain
             MaxStack = maxStack;
             MaxDurability = maxDurability;
             Cooldown = cooldown;
+            EnergyConsume = energyConsume;
             TriggeredAction = triggeredAction;
             Presentation = presentation;
             ConsumableConfig = consumableConfig;
@@ -76,7 +79,8 @@ namespace Domain.MetaDomain
             ItemCategory category,
             int? maxStack,
             int? maxDurability,
-            float cooldown,
+            float? cooldown,
+            float? energyConsume,
             EntityAction? triggeredAction,
             ConsumableConfig? consumableConfig,
             EquippableConfig? equippableConfig,
@@ -92,6 +96,7 @@ namespace Domain.MetaDomain
             MaxStack = maxStack;
             MaxDurability = maxDurability;
             Cooldown = cooldown;
+            EnergyConsume = energyConsume;
             TriggeredAction = triggeredAction;
             ConsumableConfig = consumableConfig;
             EquippableConfig = equippableConfig;

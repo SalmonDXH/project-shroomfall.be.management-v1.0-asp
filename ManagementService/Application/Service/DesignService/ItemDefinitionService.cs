@@ -37,10 +37,15 @@ namespace Application.Service.DesignService
             ValidateRequiredMaterials(dto.Id, dto.RequiredMaterials);
             ValidateUpgradeConfig(dto);
 
-            if (dto.Cooldown < 0f || float.IsNaN(dto.Cooldown) || float.IsInfinity(dto.Cooldown))
+            if (dto.Cooldown is float cooldown && !IsFiniteNonNegative(cooldown))
                 throw new BadRequest(
                     ApplicationCode.ItemDefinitionServiceCode.InvalidCooldown,
                     $"Item {dto.Id} cooldown must be a finite number of seconds, zero or more.");
+
+            if (dto.EnergyConsume is float energy && !IsFiniteNonNegative(energy))
+                throw new BadRequest(
+                    ApplicationCode.ItemDefinitionServiceCode.InvalidEnergyConsume,
+                    $"Item {dto.Id} energy consume must be a finite number, zero or more.");
 
             var itemRepo = uow.GetRepository<IItemDefinitionRepository>();
             var existingItem = await itemRepo.GetByIdAsync(dto.Id);
@@ -137,6 +142,7 @@ namespace Application.Service.DesignService
                     dto.MaxStack,
                     dto.MaxDurability,
                     dto.Cooldown,
+                    dto.EnergyConsume,
                     dto.TriggeredAction,
                     presentation,
                     consumableConfig,
@@ -161,6 +167,7 @@ namespace Application.Service.DesignService
                     dto.MaxStack,
                     dto.MaxDurability,
                     dto.Cooldown,
+                    dto.EnergyConsume,
                     dto.TriggeredAction,
                     consumableConfig,
                     equippableConfig,
@@ -219,6 +226,10 @@ namespace Application.Service.DesignService
                 throw new BadRequest(code, message);
             }
         }
+
+        private static bool IsFiniteNonNegative(
+            float value)
+            => value >= 0f && float.IsFinite(value);
 
         private static void ValidateUpgradeConfig(
             ItemDefinitionDTO dto)

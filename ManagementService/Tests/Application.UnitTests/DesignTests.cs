@@ -297,7 +297,7 @@ namespace Application.UnitTests
         };
 
         protected static ItemDefinition Existing(string id, TradingConfig? trading) => new(
-            id, ItemType.Material, ItemCategory.Material, 99, null, 5f, null,
+            id, ItemType.Material, ItemCategory.Material, 99, null, 5f, null, null,
             new ItemPresentationDefinition(new LocalizedText { NameKey = $"item.{id}.name", DescriptionKey = $"item.{id}.description" }, id),
             null, null, null, null, null, trading, null, new CostConfig());
 
@@ -336,6 +336,25 @@ namespace Application.UnitTests
             var dto = Material(); dto.Cooldown = 0.6f;
             await Upsert(dto);
             Assert.Equal(0.6f, existing.Cooldown);
+        }
+
+        [Fact]
+        public async Task UTCID11_N_ExistingItem_ClearsCooldownAndSetsEnergy()
+        {
+            var existing = Existing("mushroom-cap", null);
+            items.Setup(r => r.GetByIdAsync("mushroom-cap")).ReturnsAsync(existing);
+            var dto = Material(); dto.Cooldown = null; dto.EnergyConsume = 8f;
+            await Upsert(dto);
+            Assert.Null(existing.Cooldown);
+            Assert.Equal(8f, existing.EnergyConsume);
+        }
+
+        [Fact]
+        public async Task UTCID12_A_NegativeEnergyConsume_ThrowsBadRequest()
+        {
+            var dto = Material(); dto.EnergyConsume = -1f;
+            await Assert.ThrowsAsync<BadRequest>(() => Upsert(dto));
+            items.Verify(r => r.AddAsync(It.IsAny<ItemDefinition>()), Times.Never);
         }
 
         [Fact]
