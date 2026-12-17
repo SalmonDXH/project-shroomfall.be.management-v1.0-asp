@@ -184,6 +184,7 @@ namespace Infrastructure.Migrations
                     Category = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     MaxStack = table.Column<int>(type: "int", nullable: true),
                     MaxDurability = table.Column<int>(type: "int", nullable: true),
+                    Cooldown = table.Column<float>(type: "real", nullable: false),
                     TriggeredAction = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Presentation_LocalizedText_NameKey = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Presentation_LocalizedText_DescriptionKey = table.Column<string>(type: "nvarchar(max)", nullable: false),

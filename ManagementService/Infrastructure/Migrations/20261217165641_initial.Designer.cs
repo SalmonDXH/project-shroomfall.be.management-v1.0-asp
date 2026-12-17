@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ManagementDBContext))]
-    [Migration("20261215093100_initial")]
+    [Migration("20261217165641_initial")]
     partial class initial
     {
         /// <inheritdoc />
@@ -672,6 +672,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<float>("Cooldown")
+                        .HasColumnType("real");
 
                     b.Property<int?>("MaxDurability")
                         .HasColumnType("int");

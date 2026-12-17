@@ -37,6 +37,11 @@ namespace Application.Service.DesignService
             ValidateRequiredMaterials(dto.Id, dto.RequiredMaterials);
             ValidateUpgradeConfig(dto);
 
+            if (dto.Cooldown < 0f || float.IsNaN(dto.Cooldown) || float.IsInfinity(dto.Cooldown))
+                throw new BadRequest(
+                    ApplicationCode.ItemDefinitionServiceCode.InvalidCooldown,
+                    $"Item {dto.Id} cooldown must be a finite number of seconds, zero or more.");
+
             var itemRepo = uow.GetRepository<IItemDefinitionRepository>();
             var existingItem = await itemRepo.GetByIdAsync(dto.Id);
 
@@ -131,6 +136,7 @@ namespace Application.Service.DesignService
                     dto.Category,
                     dto.MaxStack,
                     dto.MaxDurability,
+                    dto.Cooldown,
                     dto.TriggeredAction,
                     presentation,
                     consumableConfig,
@@ -154,6 +160,7 @@ namespace Application.Service.DesignService
                     dto.Category,
                     dto.MaxStack,
                     dto.MaxDurability,
+                    dto.Cooldown,
                     dto.TriggeredAction,
                     consumableConfig,
                     equippableConfig,

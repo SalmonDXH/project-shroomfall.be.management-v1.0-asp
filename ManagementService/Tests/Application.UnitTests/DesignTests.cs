@@ -297,7 +297,7 @@ namespace Application.UnitTests
         };
 
         protected static ItemDefinition Existing(string id, TradingConfig? trading) => new(
-            id, ItemType.Material, ItemCategory.Material, 99, null, null,
+            id, ItemType.Material, ItemCategory.Material, 99, null, 5f, null,
             new ItemPresentationDefinition(new LocalizedText { NameKey = $"item.{id}.name", DescriptionKey = $"item.{id}.description" }, id),
             null, null, null, null, null, trading, null, new CostConfig());
 
@@ -326,6 +326,24 @@ namespace Application.UnitTests
             Assert.Equal(50, existing.MaxStack);
             items.Verify(r => r.UpdateAsync(existing), Times.Once);
             locales.Verify(r => r.SaveLocalizationEntriesAsync(It.IsAny<IEnumerable<LocalizationEntry>>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task UTCID09_N_ExistingItem_UpdatesCooldown()
+        {
+            var existing = Existing("mushroom-cap", null);
+            items.Setup(r => r.GetByIdAsync("mushroom-cap")).ReturnsAsync(existing);
+            var dto = Material(); dto.Cooldown = 0.6f;
+            await Upsert(dto);
+            Assert.Equal(0.6f, existing.Cooldown);
+        }
+
+        [Fact]
+        public async Task UTCID10_A_NegativeCooldown_ThrowsBadRequest()
+        {
+            var dto = Material(); dto.Cooldown = -1f;
+            await Assert.ThrowsAsync<BadRequest>(() => Upsert(dto));
+            items.Verify(r => r.AddAsync(It.IsAny<ItemDefinition>()), Times.Never);
         }
 
         [Fact]

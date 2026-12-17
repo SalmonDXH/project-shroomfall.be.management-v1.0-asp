@@ -670,6 +670,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<float>("Cooldown")
+                        .HasColumnType("real");
+
                     b.Property<int?>("MaxDurability")
                         .HasColumnType("int");
 
